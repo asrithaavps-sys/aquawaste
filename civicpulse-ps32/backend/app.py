@@ -314,3 +314,22 @@ def add_report(report: dict):
     report["timestamp"] = time.strftime("%H:%M:%S")
     citizen_reports.insert(0, report)
     return {"ok": True}
+import os
+from fastapi.staticfiles import StaticFiles
+
+frontend_dir = os.path.join(os.path.dirname(__file__), "..", "frontend")
+app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
+import os
+import webbrowser
+import uvicorn
+from fastapi.staticfiles import StaticFiles
+
+# Serve only the frontend files at the root URL (/)
+frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
+app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
+
+if __name__ == "__main__":
+    url = "http://127.0.0.1:8000"
+    print(f"\n🚀 SVCE CivicPulse is live! Open website: {url}\n")
+    webbrowser.open(url)
+    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
