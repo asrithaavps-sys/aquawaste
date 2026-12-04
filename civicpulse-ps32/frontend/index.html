@@ -295,7 +295,7 @@
         <span class="pill-live"><span class="pulse-dot"></span> LIVE</span>
         <span class="pill-time" id="live-clock">--:--:--</span>
         <button class="sim-btn" onclick="simTrigger('bin_full')">Sim 88% Bin</button>
-        <button class="sim-btn" onclick="simTrigger('tank_empty')">Sim 93% Empty Tank</button>
+        <button class="sim-btn" onclick="simTrigger('tank_empty')">Sim 12% Empty Tank</button>
         <button class="sim-btn" onclick="simTrigger('sensor_fail')">Sim Sensor Fail</button>
         <button class="sim-btn" onclick="simTrigger('reset_all')">Reset</button>
       </div>
@@ -316,7 +316,7 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-ico" style="background:#fef3c7; color:#d97706;">💧</div>
-          <div class="kpi-meta"><span>Tanks 90%+ Empty</span><strong id="kpi-tanks" style="color:#d97706;">0</strong></div>
+          <div class="kpi-meta"><span>Tanks Below 20%</span><strong id="kpi-tanks" style="color:#d97706;">0</strong></div>
         </div>
         <div class="kpi-card">
           <div class="kpi-ico" style="background:#e0f2fe; color:#0284c7;">🚛</div>
@@ -339,9 +339,9 @@
           <div style="display:flex; flex-direction:column; gap:12px;">
             <div class="panel">
               <h3>Route Overview</h3>
-              <div class="stat-line"><span><i class="dot" style="background:#ef4444;"></i>Critical (≥80% / ≥90%)</span><strong id="cnt-crit">0</strong></div>
-              <div class="stat-line"><span><i class="dot" style="background:#f59e0b;"></i>In Progress / Medium</span><strong id="cnt-med">0</strong></div>
-              <div class="stat-line"><span><i class="dot" style="background:#22c55e;"></i>Completed / Healthy</span><strong id="cnt-norm">0</strong></div>
+              <div class="stat-line"><span><i class="dot" style="background:#ef4444;"></i>Critical (Bin &gt;80% / Tank &lt;20%)</span><strong id="cnt-crit">0</strong></div>
+              <div class="stat-line"><span><i class="dot" style="background:#f59e0b;"></i>Medium (Bin 61–80% / Tank 20–40%)</span><strong id="cnt-med">0</strong></div>
+              <div class="stat-line"><span><i class="dot" style="background:#22c55e;"></i>Healthy (Bin ≤60% / Tank &gt;40%)</span><strong id="cnt-norm">0</strong></div>
               <div class="stat-line"><span><i class="dot" style="background:#a855f7;"></i>Sensor Fault</span><strong id="cnt-fault">0</strong></div>
               <div class="stat-line" style="margin-top:4px; border-top:1px solid #e2e8f0; padding-top:8px;">
                 <span style="font-weight:700;">Total Stops</span><strong id="overview-stops" style="color:#0284c7;">0</strong>
@@ -384,9 +384,9 @@
 
             <div class="map-legend">
               <span><i class="dot" style="background:#0284c7;"></i>Main Gate & Bus Bay Hub</span>
-              <span><i class="dot" style="background:#22c55e;"></i>Healthy / Low</span>
-              <span><i class="dot" style="background:#ef4444;"></i>Critical Dispatch</span>
+              <span><i class="dot" style="background:#22c55e;"></i>Healthy (Bin Empty / Tank Full)</span>
               <span><i class="dot" style="background:#f59e0b;"></i>Medium Level</span>
+              <span><i class="dot" style="background:#ef4444;"></i>Critical (Bin Full / Tank Empty)</span>
               <span><i class="dot" style="background:#9333ea;"></i>Sensor Fault</span>
             </div>
           </div>
@@ -434,7 +434,7 @@
           <h3>All SVCE Smart Bins & Overhead Water Tanks</h3>
           <table>
             <thead>
-              <tr><th>Node ID</th><th>Sensor Name</th><th>Hardware / Type</th><th>Occupied Level</th><th>Gas (MQ-2)</th><th>Sensor Health</th><th>Status</th><th>Action</th></tr>
+              <tr><th>Node ID</th><th>Sensor Name</th><th>Hardware / Type</th><th>Level</th><th>Gas (MQ-2)</th><th>Sensor Health</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody id="assets-tbody"></tbody>
           </table>
@@ -445,7 +445,7 @@
       <section id="sec-alerts" class="section-view">
         <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:14px;">
           <div class="panel">
-            <h3>Active Threshold Alerts (80–90% Bin / 90% Empty Tank) & Sensor Failures</h3>
+            <h3>Active Threshold Alerts (Bin &gt;80% Full / Tank &lt;20% Water) & Sensor Failures</h3>
             <div id="alerts-full-list"></div>
           </div>
           <div class="panel">
@@ -500,9 +500,8 @@
   <script>
     const MQTT_TOPIC = "svce/hyperion2026/asritha_team/telemetry";
     const LOCAL_API = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") ? "" : null;
-    const NODES_STORAGE_KEY = "civicpulse_nodes_v2";
+    const NODES_STORAGE_KEY = "civicpulse_nodes_v3";
 
-    // Image coordinate space matching the wide SVCE campus photo (width: 1000, height: 680)
     const IMG_BOUNDS = [[0, 0], [680, 1000]];
     const DEPOT = { lat: 215, lng: 545, name: "SVCE Main Gate & Bus Bay Dispatch Hub" };
 
@@ -519,28 +518,28 @@
         node_id: "SVCE-MAIN-TANK", shortLabel: "Admin Block Roof Tank",
         name: "SVCE Admin Block Overhead Tank", type: "water",
         sensorHardware: "AJ-SR04M Waterproof Ultrasonic",
-        area: "SVCE Admin Block", lat: 465, lng: 285, fill_pct: 8.0, gas_ppm: 110,
+        area: "SVCE Admin Block", lat: 465, lng: 285, fill_pct: 82.0, gas_ppm: 110,
         sensor_status: "OK", source: "Wokwi-ESP32-Slot", last_seen: "Live"
       },
       "SVCE-ECE-BIN": {
         node_id: "SVCE-ECE-BIN", shortLabel: "ECE East Wing Bin",
         name: "ECE Dept East Wing Smart Bin", type: "waste",
         sensorHardware: "HC-SR04 Ultrasonic + MQ-2 Gas",
-        area: "SVCE ECE Block", lat: 375, lng: 505, fill_pct: 86.0, gas_ppm: 420,
+        area: "SVCE ECE Block", lat: 375, lng: 505, fill_pct: 24.0, gas_ppm: 180,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       },
       "SVCE-CANTEEN-BIN": {
         node_id: "SVCE-CANTEEN-BIN", shortLabel: "Central Lawn & Canteen",
         name: "SVCE Central Lawn & Canteen Bin", type: "waste",
         sensorHardware: "HC-SR04 Ultrasonic + MQ-2 Gas",
-        area: "SVCE Canteen", lat: 335, lng: 695, fill_pct: 54.0, gas_ppm: 290,
+        area: "SVCE Canteen", lat: 335, lng: 695, fill_pct: 68.0, gas_ppm: 260,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       },
       "SVCE-HOSTEL-TANK": {
         node_id: "SVCE-HOSTEL-TANK", shortLabel: "Girls Hostel Tank",
         name: "Girls Hostel Overhead & Sump Tank", type: "water",
         sensorHardware: "AJ-SR04M Waterproof Ultrasonic",
-        area: "SVCE Hostel Zone", lat: 470, lng: 785, fill_pct: 48.0, gas_ppm: 95,
+        area: "SVCE Hostel Zone", lat: 470, lng: 785, fill_pct: 65.0, gas_ppm: 95,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       },
       "SVCE-LIBRARY-BIN": {
@@ -554,7 +553,7 @@
         node_id: "SVCE-WORKSHOP-BIN", shortLabel: "East Hostel & Workshop",
         name: "East Hostel Corner Smart Bin", type: "waste",
         sensorHardware: "HC-SR04 Ultrasonic + MQ-2 Gas",
-        area: "SVCE Workshop", lat: 325, lng: 915, fill_pct: 82.0, gas_ppm: 510,
+        area: "SVCE Workshop", lat: 325, lng: 915, fill_pct: 85.0, gas_ppm: 310,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       }
     };
@@ -661,7 +660,7 @@
         area: rawArea,
         lat,
         lng,
-        fill_pct: cat === "water" ? 72.0 : 25.0,
+        fill_pct: (cat === "water" || cat === "flow") ? 80.0 : 15.0,
         gas_ppm: 125,
         sensor_status: "OK",
         source: "User-Added-Node",
@@ -772,7 +771,7 @@
             area: label.trim(),
             lat: Math.round(e.latlng.lat),
             lng: Math.round(e.latlng.lng),
-            fill_pct: matchedOpt.category === "water" ? 70.0 : 22.0,
+            fill_pct: (matchedOpt.category === "water" || matchedOpt.category === "flow") ? 80.0 : 15.0,
             gas_ppm: 120,
             sensor_status: "OK",
             source: "Map-Click-Node",
@@ -801,27 +800,45 @@
       return Math.round((px * 0.00045) * 100) / 100;
     }
 
+    // Exact Level & Color Classification:
+    // - Smart Bin (waste): <=60% Green (Empty/Low), 61-80% Yellow (Medium), >80% Red (Full)
+    // - Water Tank (water/flow): >40% Green (Full/Healthy), 20-40% Yellow (Low), <20% Red (Empty)
+    // - Gas Sensor (gas): <=400 ppm Green, 401-600 ppm Yellow, >600 ppm Red
     function classifyNode(n) {
       const explicit = String(n.sensor_status || "OK").toUpperCase();
       const fill = Number(n.fill_pct);
       const gas = Number(n.gas_ppm || 0);
+
       if (["FAULT", "FAIL", "ERROR", "SENSOR_FAILURE"].includes(explicit) || fill < 0 || fill > 100 || gas < 0 || gas > 5000) {
         return { severity: "FAULT", sensor_status: "SENSOR_FAILURE", msg: `SENSOR FAILURE on ${n.shortLabel} (${n.node_id}) — Check wiring!` };
       }
-      if (n.type === "waste" || n.type === "gas") {
-        if (fill >= 80.0 || gas >= 450) {
-          const gasNote = gas >= 400 ? ` + High Gas (${gas} ppm)` : "";
-          return { severity: "CRITICAL", sensor_status: "OK", msg: `ALERT (${fill}% / ${gas} ppm): ${n.shortLabel} exceeded threshold${gasNote}!` };
+
+      if (n.type === "gas") {
+        if (gas > 600) return { severity: "CRITICAL", sensor_status: "OK", msg: `HIGH GAS ALERT (${gas} ppm): ${n.shortLabel} exceeded 600 ppm!` };
+        if (gas > 400) return { severity: "MEDIUM", sensor_status: "OK", msg: `Elevated Gas (${gas} ppm)` };
+        return { severity: "NORMAL", sensor_status: "OK", msg: `Clean Air / Normal Gas (${gas} ppm)` };
+      }
+
+      if (n.type === "waste") {
+        if (fill > 80.0 || gas > 600) {
+          const gasNote = gas > 600 ? ` + High Gas (${gas} ppm)` : "";
+          return { severity: "CRITICAL", sensor_status: "OK", msg: `BIN FULL ALERT (${fill}% Full): ${n.shortLabel} needs pickup${gasNote}!` };
         }
-        if (fill >= 40.0) return { severity: "MEDIUM", sensor_status: "OK", msg: `Moderate Level (${fill}%)` };
-        return { severity: "NORMAL", sensor_status: "OK", msg: `Normal / Low (${fill}%)` };
+        if (fill > 60.0) {
+          return { severity: "MEDIUM", sensor_status: "OK", msg: `Bin Filling (${fill}% Full)` };
+        }
+        return { severity: "NORMAL", sensor_status: "OK", msg: `Bin Empty / Low (${fill}% Full)` };
       }
+
+      // Water Tank / Pipeline Flow ("water" or "flow")
       const emptyPct = Math.round((100.0 - fill) * 10) / 10;
-      if (emptyPct >= 90.0 || fill <= 10.0) {
-        return { severity: "CRITICAL", sensor_status: "OK", msg: `TANK/FLOW ALERT (${emptyPct}% Empty / ${fill}% Left): ${n.shortLabel} needs attention!` };
+      if (fill < 20.0) {
+        return { severity: "CRITICAL", sensor_status: "OK", msg: `TANK EMPTY ALERT (${fill}% Water Left / ${emptyPct}% Empty): ${n.shortLabel} needs refill!` };
       }
-      if (fill <= 55.0) return { severity: "MEDIUM", sensor_status: "OK", msg: `Medium Level (${fill}% / ${emptyPct}% Empty)` };
-      return { severity: "NORMAL", sensor_status: "OK", msg: `Healthy (${fill}%)` };
+      if (fill <= 40.0) {
+        return { severity: "MEDIUM", sensor_status: "OK", msg: `Water Level Low (${fill}% Full)` };
+      }
+      return { severity: "NORMAL", sensor_status: "OK", msg: `Tank Full / Healthy (${fill}% Full)` };
     }
 
     function predictEta(nodeId, nodeType, fill) {
@@ -831,21 +848,21 @@
       if (dt <= 0) return "Monitoring trend...";
       const slope = (pts[pts.length - 1].y - pts[0].y) / dt;
       if ((nodeType === "waste" || nodeType === "gas") && slope > 0.005) {
-        const mins = Math.max(1, Math.round(((85.0 - fill) / slope) / 60.0));
-        return `Hits 85% in ~${mins} min`;
+        const mins = Math.max(1, Math.round(((80.0 - fill) / slope) / 60.0));
+        return `Hits 80% full in ~${mins} min`;
       }
       if ((nodeType === "water" || nodeType === "flow") && slope < -0.005) {
-        const mins = Math.max(1, Math.round(((fill - 10.0) / Math.abs(slope)) / 60.0));
-        return `Hits 90% empty in ~${mins} min`;
+        const mins = Math.max(1, Math.round(((fill - 20.0) / Math.abs(slope)) / 60.0));
+        return `Drops below 20% in ~${mins} min`;
       }
       return "Steady rate";
     }
 
     function sevColor(sev) {
-      if (sev === "CRITICAL") return "#ef4444";
-      if (sev === "MEDIUM") return "#f59e0b";
-      if (sev === "FAULT") return "#9333ea";
-      return "#22c55e";
+      if (sev === "CRITICAL") return "#ef4444"; // Red
+      if (sev === "MEDIUM") return "#f59e0b";   // Yellow/Amber
+      if (sev === "FAULT") return "#9333ea";    // Purple
+      return "#22c55e";                         // Green
     }
 
     function renderAerialOverlay(layerGroup, selectedRouteId = "ALL") {
@@ -909,14 +926,15 @@
           iconAnchor: [14, 14]
         });
         const label = n.shortLabel || n.area;
+        const unitLabel = n.type === "gas" ? `${n.gas_ppm} ppm` : `${n.fill_pct}%`;
         const m = L.marker([n.lat, n.lng], { icon: nodeIcon }).addTo(layerGroup);
-        m.bindTooltip(`${idx + 1}. ${label} (${n.fill_pct}%)`, {
+        m.bindTooltip(`${idx + 1}. ${label} (${unitLabel})`, {
           permanent: true,
           direction: "top",
           offset: [0, -14],
           className: "campus-label-tip"
         });
-        m.bindPopup(`<strong>${n.shortLabel}</strong><br/>${n.node_id} • ${n.sensorHardware || n.type.toUpperCase()}<br/>Status: <b>${n.severity}</b> (${n.fill_pct}%, ${n.gas_ppm} ppm)`);
+        m.bindPopup(`<strong>${n.shortLabel}</strong><br/>${n.node_id} • ${n.sensorHardware || n.type.toUpperCase()}<br/>Status: <b>${n.severity}</b> (${n.fill_pct}% fill, ${n.gas_ppm} ppm)`);
         m.on("click", () => selectNode(n.node_id));
       });
     }
@@ -964,9 +982,7 @@
         }
       });
 
-      const remaining = enriched.filter(n =>
-        n.severity === "CRITICAL" || ((n.type === "waste" || n.type === "gas") && n.fill_pct >= 75) || ((n.type === "water" || n.type === "flow") && n.fill_pct <= 15)
-      );
+      const remaining = enriched.filter(n => n.severity === "CRITICAL");
       const stops = [];
       let currLat = DEPOT.lat, currLng = DEPOT.lng, totalKm = 0;
       while (remaining.length > 0) {
@@ -988,7 +1004,7 @@
           lat: next.lat,
           lng: next.lng,
           leg_km: bestDist,
-          action: (next.type === "waste" || next.type === "gas") ? "Service Bin / Gas Check" : "Dispatch Water Tanker"
+          action: (next.type === "waste" || next.type === "gas") ? "Empty Smart Bin" : "Dispatch Water Tanker"
         });
         currLat = next.lat;
         currLng = next.lng;
@@ -1083,7 +1099,7 @@
       }
       const col = sevColor(n.severity);
       const fillVal = Math.max(0, Math.min(100, Number(n.fill_pct) || 0));
-      const occ = (n.type === "waste" || n.type === "gas") ? `${n.fill_pct}% Filled` : `${n.fill_pct}% Water (${n.empty_pct}% Empty)`;
+      const occ = (n.type === "waste" || n.type === "gas") ? `${n.fill_pct}% Filled` : `${n.fill_pct}% Water Full (${n.empty_pct}% Empty)`;
       document.getElementById("dash-inspector").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <strong style="color:#0f172a; font-size:0.84rem;">${n.shortLabel}</strong>
@@ -1095,7 +1111,7 @@
           <div class="meter-bar" style="width:${fillVal}%; background:${col};"></div>
         </div>
         <div style="font-size:0.78rem; font-weight:700; color:#0f172a;">${occ}</div>
-        <div style="font-size:0.72rem; color:#475569; margin-top:3px;">${n.alert_msg || ""}</div>
+        <div style="font-size:0.72rem; color:${col}; font-weight:600; margin-top:3px;">${n.alert_msg || ""}</div>
         <div class="mini-grid">
           <div class="mini-box"><span>Gas</span><strong>${n.gas_ppm} ppm</strong></div>
           <div class="mini-box"><span>Sensor</span><strong>${n.sensor_status}</strong></div>
@@ -1232,45 +1248,48 @@
             </div>
           `).join("");
 
-      document.getElementById("sensors-grid").innerHTML = allNodes.map(n => `
-        <div class="sensor-card">
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700;">
-              <span>${n.shortLabel}</span>
-              <span style="color:#0284c7; font-size:0.72rem;">${n.type.toUpperCase()}</span>
+      document.getElementById("sensors-grid").innerHTML = allNodes.map(n => {
+        const col = sevColor(n.severity);
+        return `
+          <div class="sensor-card" style="border-left: 4px solid ${col};">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700;">
+                <span>${n.shortLabel}</span>
+                <span class="status-pill" style="background:${col}20; color:${col};">${n.severity}</span>
+              </div>
+              <div style="color:#64748b; font-size:0.73rem; margin:3px 0;">${n.node_id} • ${n.sensorHardware || "Standard Sensor"}</div>
+              <div>Level: <strong>${n.fill_pct}%</strong> • MQ-2 Gas: <strong>${n.gas_ppm} ppm</strong></div>
+              <div style="color:${col}; margin-top:3px; font-size:0.73rem; font-weight:600;">${n.alert_msg || ""}</div>
             </div>
-            <div style="color:#64748b; font-size:0.73rem; margin:3px 0;">${n.node_id} • ${n.sensorHardware || "Standard Sensor"}</div>
-            <div>Fill / Level: <strong>${n.fill_pct}%</strong> • MQ-2 Gas: <strong>${n.gas_ppm} ppm</strong></div>
-            <div style="color:#0284c7; margin-top:3px; font-size:0.73rem;">${n.eta_forecast || ""}</div>
-          </div>
 
-          <div class="rename-box">
-            <label for="card-name-${n.node_id}">Sensor Name</label>
-            <input id="card-name-${n.node_id}" class="rename-input" type="text" value="${n.shortLabel.replace(/"/g, '&quot;')}" />
-            <label for="card-type-${n.node_id}">Sensor Type & Probe</label>
-            <select id="card-type-${n.node_id}" class="type-select">
-              ${buildTypeOptionsHtml(n.type, n.sensorHardware)}
-            </select>
-            <div class="rename-row" style="margin-top:4px;">
-              <button class="rename-save-btn" style="flex:1;" onclick="updateSensorDetails('${n.node_id}', 'card-name-${n.node_id}', 'card-type-${n.node_id}')">Update Sensor</button>
-              <button class="danger-btn" onclick="deleteSensor('${n.node_id}')">Delete</button>
+            <div class="rename-box">
+              <label for="card-name-${n.node_id}">Sensor Name</label>
+              <input id="card-name-${n.node_id}" class="rename-input" type="text" value="${n.shortLabel.replace(/"/g, '&quot;')}" />
+              <label for="card-type-${n.node_id}">Sensor Type / Probe</label>
+              <select id="card-type-${n.node_id}" class="type-select">
+                ${buildTypeOptionsHtml(n.type, n.sensorHardware)}
+              </select>
+              <div class="rename-row" style="margin-top:4px;">
+                <button class="rename-save-btn" style="flex:1;" onclick="updateSensorDetails('${n.node_id}', 'card-name-${n.node_id}', 'card-type-${n.node_id}')">Update Sensor</button>
+                <button class="danger-btn" onclick="deleteSensor('${n.node_id}')">Delete</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function simTrigger(mode) {
       if (mode === "bin_full" && nodesMap["SVCE-ECE-BIN"]) {
         ingestTelemetry({ node_id: "SVCE-ECE-BIN", fill_pct: 88.0, gas_ppm: 485, sensor_status: "OK", source: "Sim-Trigger" });
       } else if (mode === "tank_empty" && nodesMap["SVCE-MAIN-TANK"]) {
-        ingestTelemetry({ node_id: "SVCE-MAIN-TANK", fill_pct: 7.0, gas_ppm: 105, sensor_status: "OK", source: "Sim-Trigger" });
+        ingestTelemetry({ node_id: "SVCE-MAIN-TANK", fill_pct: 12.0, gas_ppm: 105, sensor_status: "OK", source: "Sim-Trigger" });
       } else if (mode === "sensor_fail" && nodesMap["SVCE-WORKSHOP-BIN"]) {
         ingestTelemetry({ node_id: "SVCE-WORKSHOP-BIN", fill_pct: -1.0, gas_ppm: 9999, sensor_status: "FAULT", source: "Sim-Trigger" });
       } else if (mode === "reset_all") {
         Object.keys(nodesMap).forEach(nid => {
           nodesMap[nid].sensor_status = "OK";
-          nodesMap[nid].fill_pct = nodesMap[nid].type === "water" ? 75.0 : 30.0;
+          nodesMap[nid].fill_pct = (nodesMap[nid].type === "water" || nodesMap[nid].type === "flow") ? 82.0 : 22.0;
           nodesMap[nid].gas_ppm = 135;
         });
         persistNodes();
