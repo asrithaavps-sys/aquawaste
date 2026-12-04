@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CIVIC PULSE • SVCE Smart Water & Waste Command</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { background: #f1f5f9; color: #1e293b; height: 100vh; display: flex; overflow: hidden; }
 
-    /* Left Sidebar Navigation */
     .sidebar {
       width: 230px; background: #ffffff; border-right: 1px solid #e2e8f0;
       display: flex; flex-direction: column; justify-content: space-between; padding: 16px 12px;
@@ -44,10 +44,7 @@
     .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
     .engine-card p { color: #166534; margin-top: 4px; font-size: 0.72rem; }
 
-    /* Main Workspace */
     .main-shell { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-
-    /* Top Header */
     .topbar {
       background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 22px;
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -70,18 +67,15 @@
     }
     .sim-btn:hover { background: #e2e8f0; }
 
-    /* Alert Strip */
     .alert-strip {
       background: #fef2f2; border-bottom: 1px solid #fecaca; color: #b91c1c;
       padding: 7px 22px; font-size: 0.8rem; font-weight: 600; display: none;
     }
 
-    /* Content Area & Sections */
     .content { flex: 1; padding: 16px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
     .section-view { display: none; flex-direction: column; gap: 14px; flex: 1; }
     .section-view.active { display: flex; }
 
-    /* KPI Row */
     .kpi-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
     .kpi-card {
       background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 11px 12px;
@@ -94,8 +88,7 @@
     .kpi-meta span { display: block; font-size: 0.68rem; color: #64748b; font-weight: 700; text-transform: uppercase; }
     .kpi-meta strong { font-size: 1.2rem; color: #0f172a; font-weight: 800; }
 
-    /* Dashboard Grid */
-    .dash-grid { display: grid; grid-template-columns: 220px 1fr 270px; gap: 14px; flex: 1; min-height: 400px; }
+    .dash-grid { display: grid; grid-template-columns: 230px 1fr 270px; gap: 14px; flex: 1; min-height: 400px; }
     .panel {
       background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;
       display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
@@ -106,11 +99,9 @@
       display: flex; justify-content: space-between; align-items: center;
     }
 
-    /* Overview Status Rows */
     .stat-line { display: flex; justify-content: space-between; padding: 7px 0; font-size: 0.82rem; border-bottom: 1px dashed #f1f5f9; }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
 
-    /* Aerial Map Container */
     .map-toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
     .map-toolbar input {
       flex: 1; padding: 7px 11px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.83rem;
@@ -126,7 +117,6 @@
       margin-top: 8px; padding-top: 6px; border-top: 1px solid #f1f5f9;
     }
 
-    /* Small Vehicle / Fleet Cards (Compact 22px icon) */
     .fleet-item {
       display: flex; align-items: center; justify-content: space-between; padding: 8px;
       border: 1px solid #f1f5f9; border-radius: 8px; margin-bottom: 8px; background: #f8fafc;
@@ -140,7 +130,6 @@
     .fleet-info span { font-size: 0.71rem; color: #64748b; }
     .status-pill { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
 
-    /* Inspector Card */
     .meter-track { height: 10px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin: 8px 0; }
     .meter-bar { height: 100%; transition: width 0.3s; }
     .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
@@ -148,16 +137,21 @@
     .mini-box span { display: block; font-size: 0.68rem; color: #64748b; }
     .mini-box strong { font-size: 0.86rem; color: #0f172a; }
 
-    /* Table for Nodes & Sensors */
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
     th { background: #f8fafc; color: #475569; font-size: 0.75rem; text-transform: uppercase; }
     tr:hover { background: #f8fafc; cursor: pointer; }
+
+    .alert-card {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0;
+      margin-bottom: 8px; font-size: 0.82rem; background: #f8fafc;
+    }
+    .sensor-card {
+      border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #f8fafc; font-size: 0.8rem;
+    }
   </style>
 </head>
 <body>
-
-  <!-- LEFT SIDEBAR TOOLBAR -->
   <aside class="sidebar">
     <div>
       <div class="logo-box">
@@ -197,13 +191,11 @@
 
     <div class="engine-card">
       <div class="status-title"><span class="pulse-dot"></span> WOKWI & MQTT ENGINE</div>
-      <p>Connected to HiveMQ • All telemetry pipelines active</p>
+      <p id="engine-status-text">Connected to HiveMQ • Polling 127.0.0.1:8000</p>
     </div>
   </aside>
 
-  <!-- MAIN SHELL -->
   <div class="main-shell">
-    <!-- TOP BAR -->
     <header class="topbar">
       <div class="title-area">
         <h1 id="page-heading">INTELLIGENT WATER, WASTE & ROUTE COMMAND</h1>
@@ -222,7 +214,6 @@
     <div class="alert-strip" id="alert-strip"></div>
 
     <main class="content">
-      <!-- KPI SUMMARY BAR (Always visible at top) -->
       <div class="kpi-row">
         <div class="kpi-card">
           <div class="kpi-ico" style="background:#dcfce7; color:#16a34a;">📡</div>
@@ -250,10 +241,8 @@
         </div>
       </div>
 
-      <!-- SECTION 1: DASHBOARD (Clean 3-Column Overview) -->
       <section id="sec-dashboard" class="section-view active">
         <div class="dash-grid">
-          <!-- Left: Status Overview + Selected Node Inspector -->
           <div style="display:flex; flex-direction:column; gap:12px;">
             <div class="panel">
               <h3>Campus Status Overview</h3>
@@ -269,7 +258,6 @@
             </div>
           </div>
 
-          <!-- Center: Aerial Satellite Map -->
           <div class="panel">
             <div class="map-toolbar">
               <input id="dash-search" list="svce-areas" placeholder="Search SVCE area (Admin, ECE, Canteen, Hostel, Library, Workshop)..." />
@@ -292,7 +280,6 @@
             </div>
           </div>
 
-          <!-- Right: Compact Dispatch Queue (Small 24px truck icons) -->
           <div class="panel">
             <h3>Active Dispatch Units</h3>
             <div id="dash-fleet" style="overflow-y:auto;"></div>
@@ -300,7 +287,6 @@
         </div>
       </section>
 
-      <!-- SECTION 2: FULL-SCREEN AERIAL LIVE MAP -->
       <section id="sec-livemap" class="section-view">
         <div class="panel" style="flex:1;">
           <h3>Full-Screen SVCE Aerial Telemetry View</h3>
@@ -312,7 +298,6 @@
         </div>
       </section>
 
-      <!-- SECTION 3: SMART COLLECTION ROUTE TAB -->
       <section id="sec-routes" class="section-view">
         <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:14px; flex:1;">
           <div class="panel">
@@ -327,7 +312,6 @@
         </div>
       </section>
 
-      <!-- SECTION 4: BINS & TANKS TABLE -->
       <section id="sec-assets" class="section-view">
         <div class="panel">
           <h3>All SVCE Bins & Overhead Water Tanks</h3>
@@ -340,15 +324,19 @@
         </div>
       </section>
 
-      <!-- SECTION 5: ALERTS & SENSOR FAILURES -->
       <section id="sec-alerts" class="section-view">
-        <div class="panel">
-          <h3>Active Threshold Alerts (80–90% Bin / 90% Empty Tank) & Sensor Failures</h3>
-          <div id="alerts-full-list"></div>
+        <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:14px;">
+          <div class="panel">
+            <h3>Active Threshold Alerts (80–90% Bin / 90% Empty Tank) & Sensor Failures</h3>
+            <div id="alerts-full-list"></div>
+          </div>
+          <div class="panel">
+            <h3>Recent Student & Citizen Reports</h3>
+            <div id="reports-list"></div>
+          </div>
         </div>
       </section>
 
-      <!-- SECTION 6: IOT & GAS SENSORS -->
       <section id="sec-sensors" class="section-view">
         <div class="panel">
           <h3>IoT Telemetry Stream & Gas Concentration Diagnostics</h3>
@@ -378,7 +366,6 @@
     const fullMarkers = {};
     const routeLayer = L.layerGroup().addTo(routeMap);
 
-    // Compact 14px SVG mini-truck icon
     const miniTruckSVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`;
 
     function sevColor(sev) {
@@ -417,153 +404,203 @@
 
     function renderInspector(n) {
       const col = sevColor(n.severity);
+      const fillVal = Math.max(0, Math.min(100, Number(n.fill_pct) || 0));
       const occ = n.type === "waste" ? `${n.fill_pct}% Filled` : `${n.fill_pct}% Water (${n.empty_pct}% Empty)`;
       document.getElementById("dash-inspector").innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <strong style="color:#0f172a; font-size:0.86rem;">${n.name}</strong>
           <span class="status-pill" style="background:${col}20; color:${col};">${n.severity}</span>
         </div>
-        <div style="font-size:0.73rem; color:#64748b; margin-top:2px;">${n.area} • ${n.source}</div>
-        <div class="meter-track"><div class="meter-bar" style="width:${Math.min(100, Math.max(0, n.fill_pct))}%; background:${col};"></div></div>
-        <div style="font-size:0.76rem; color:#334155;">${n.alert_msg}</div>
-        <div class="mini-grid">
-          <div class="mini-box"><span>Occupied</span><strong>${occ}</strong></div>
-          <div class="mini-box"><span>Gas Level</span><strong>${n.gas_ppm} ppm</strong></div>
-          <div class="mini-box"><span>Sensor</span><strong style="color:${n.sensor_status==='OK'?'#16a34a':'#9333ea'}">${n.sensor_status}</strong></div>
+        <div style="font-size:0.74rem; color:#64748b; margin-top:2px;">${n.node_id} • ${n.area}</div>
+        <div class="meter-track">
+          <div class="meter-bar" style="width:${fillVal}%; background:${col};"></div>
         </div>
+        <div style="font-size:0.78rem; font-weight:600; color:#0f172a;">${occ}</div>
+        <div style="font-size:0.74rem; color:#475569; margin-top:4px;">${n.alert_msg || ""}</div>
+        <div class="mini-grid">
+          <div class="mini-box"><span>Gas</span><strong>${n.gas_ppm} ppm</strong></div>
+          <div class="mini-box"><span>Sensor</span><strong>${n.sensor_status}</strong></div>
+          <div class="mini-box"><span>Seen</span><strong>${n.last_seen}</strong></div>
+        </div>
+        <div style="font-size:0.73rem; color:#0284c7; font-weight:600; margin-top:8px;">ETA: ${n.eta_forecast || "Monitoring trend..."}</div>
       `;
+    }
+
+    function upsertMarker(mapObj, store, n) {
+      const col = sevColor(n.severity);
+      const popupHtml = `<strong>${n.name}</strong><br/>${n.area}<br/>Status: <b>${n.severity}</b> (${n.fill_pct}% fill, ${n.gas_ppm} ppm)`;
+      if (!store[n.node_id]) {
+        store[n.node_id] = L.circleMarker([n.lat, n.lng], {
+          radius: 9, color: "#fff", weight: 2, fillColor: col, fillOpacity: 0.92
+        }).addTo(mapObj).bindPopup(popupHtml);
+        store[n.node_id].on("click", () => selectNode(n.node_id));
+      } else {
+        store[n.node_id].setLatLng([n.lat, n.lng]).setStyle({ fillColor: col }).setPopupContent(popupHtml);
+      }
+    }
+
+    function renderAll(data) {
+      allNodes = data.nodes || [];
+      const s = data.summary || {};
+
+      document.getElementById("kpi-total").textContent = s.total_nodes ?? 0;
+      document.getElementById("kpi-bins").textContent = s.bins_almost_full ?? 0;
+      document.getElementById("kpi-tanks").textContent = s.tanks_empty ?? 0;
+      document.getElementById("kpi-faults").textContent = s.sensor_faults ?? 0;
+
+      const route = data.route || { stops: [], total_distance_km: 0, est_time_mins: 0 };
+      document.getElementById("kpi-stops").textContent = route.stops.length;
+      document.getElementById("kpi-dist").textContent = `${route.total_distance_km} km`;
+      document.getElementById("nav-route-count").textContent = route.stops.length;
+
+      const alerts = data.alerts || [];
+      document.getElementById("nav-alert-count").textContent = alerts.length;
+      const strip = document.getElementById("alert-strip");
+      if (alerts.length > 0) {
+        strip.style.display = "block";
+        strip.textContent = `ACTIVE ALERTS (${alerts.length}): ${alerts.map(a => a.message).join(" | ")}`;
+      } else {
+        strip.style.display = "none";
+      }
+
+      let crit = 0, med = 0, norm = 0, fault = 0;
+      allNodes.forEach(n => {
+        if (n.severity === "CRITICAL") crit++;
+        else if (n.severity === "MEDIUM") med++;
+        else if (n.severity === "FAULT") fault++;
+        else norm++;
+        upsertMarker(dashMap, dashMarkers, n);
+        upsertMarker(fullMap, fullMarkers, n);
+      });
+
+      document.getElementById("cnt-crit").textContent = crit;
+      document.getElementById("cnt-med").textContent = med;
+      document.getElementById("cnt-norm").textContent = norm;
+      document.getElementById("cnt-fault").textContent = fault;
+
+      const activeNode = allNodes.find(x => x.node_id === selectedId) || allNodes[0];
+      if (activeNode) renderInspector(activeNode);
+
+      // Dispatch stops
+      const fleetEl = document.getElementById("dash-fleet");
+      fleetEl.innerHTML = route.stops.length === 0
+        ? `<div style="font-size:0.8rem; color:#64748b;">No urgent pickups or tanker dispatches needed.</div>`
+        : route.stops.map(st => `
+            <div class="fleet-item" onclick="selectNode('${st.node_id}')">
+              <div class="fleet-left">
+                <div class="mini-truck">${miniTruckSVG}</div>
+                <div class="fleet-info">
+                  <strong>#${st.step} ${st.area}</strong>
+                  <span>${st.action} • ${st.leg_km} km</span>
+                </div>
+              </div>
+              <span class="status-pill" style="background:#fee2e2; color:#dc2626;">${st.fill_pct}%</span>
+            </div>
+          `).join("");
+
+      // Route map + list
+      routeLayer.clearLayers();
+      const coords = [];
+      if (route.depot) {
+        coords.push([route.depot.lat, route.depot.lng]);
+        L.circleMarker([route.depot.lat, route.depot.lng], {
+          radius: 8, color: "#fff", weight: 2, fillColor: "#0284c7", fillOpacity: 1
+        }).addTo(routeLayer).bindPopup(route.depot.name);
+      }
+      route.stops.forEach(st => {
+        coords.push([st.lat, st.lng]);
+        L.circleMarker([st.lat, st.lng], {
+          radius: 8, color: "#fff", weight: 2, fillColor: "#ef4444", fillOpacity: 1
+        }).addTo(routeLayer).bindPopup(`Stop #${st.step}: ${st.name} (${st.action})`);
+      });
+      if (coords.length > 1) {
+        L.polyline(coords, { color: "#0284c7", weight: 4, dashArray: "6,6" }).addTo(routeLayer);
+      }
+
+      document.getElementById("route-meta").textContent =
+        `Total Distance: ${route.total_distance_km} km • Est. Time: ${route.est_time_mins} mins • Stops: ${route.stops.length}`;
+      document.getElementById("route-list").innerHTML = route.stops.length === 0
+        ? `<div style="font-size:0.82rem; color:#64748b;">All bins and water tanks are within normal thresholds.</div>`
+        : route.stops.map(st => `
+            <div class="fleet-item">
+              <div class="fleet-info">
+                <strong>Stop #${st.step}: ${st.name}</strong>
+                <span>${st.action} • Leg: ${st.leg_km} km • Gas: ${st.gas_ppm} ppm</span>
+              </div>
+              <span class="status-pill" style="background:#e0f2fe; color:#0284c7;">${st.fill_pct}%</span>
+            </div>
+          `).join("");
+
+      // Assets table
+      document.getElementById("assets-tbody").innerHTML = allNodes.map(n => {
+        const col = sevColor(n.severity);
+        const levelText = n.type === "waste" ? `${n.fill_pct}% Filled` : `${n.fill_pct}% Water (${n.empty_pct}% Empty)`;
+        return `
+          <tr onclick="selectNode('${n.node_id}'); openSection('dashboard', document.querySelector('.nav-item'));">
+            <td><strong>${n.node_id}</strong></td>
+            <td>${n.area} — ${n.name}</td>
+            <td>${n.type.toUpperCase()}</td>
+            <td>${levelText}</td>
+            <td>${n.gas_ppm} ppm</td>
+            <td>${n.sensor_status}</td>
+            <td><span class="status-pill" style="background:${col}20; color:${col};">${n.severity}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      // Alerts & reports
+      document.getElementById("alerts-full-list").innerHTML = alerts.length === 0
+        ? `<div style="color:#64748b; font-size:0.83rem;">No active critical alerts or sensor faults.</div>`
+        : alerts.map(a => `<div class="alert-card"><strong>[${a.severity}]</strong> ${a.message}</div>`).join("");
+
+      const reports = data.reports || [];
+      document.getElementById("reports-list").innerHTML = reports.length === 0
+        ? `<div style="color:#64748b; font-size:0.83rem;">No student or citizen reports submitted yet.</div>`
+        : reports.map(r => `
+            <div class="alert-card">
+              <strong>${r.category || "Issue"}</strong> — ${r.area || "SVCE Campus"} <span style="color:#64748b;">(${r.timestamp || ""})</span>
+              ${r.note ? `<div style="margin-top:4px; color:#334155;">${r.note}</div>` : ""}
+            </div>
+          `).join("");
+
+      // Sensors grid
+      document.getElementById("sensors-grid").innerHTML = allNodes.map(n => `
+        <div class="sensor-card">
+          <div style="display:flex; justify-content:space-between; font-weight:700;">
+            <span>${n.node_id}</span>
+            <span>${n.sensor_status}</span>
+          </div>
+          <div style="color:#64748b; font-size:0.74rem; margin:4px 0;">${n.source} • Last seen ${n.last_seen}</div>
+          <div>Fill / Level: <strong>${n.fill_pct}%</strong></div>
+          <div>MQ-135 Gas: <strong>${n.gas_ppm} ppm</strong></div>
+          <div style="color:#0284c7; margin-top:4px; font-size:0.75rem;">${n.eta_forecast || ""}</div>
+        </div>
+      `).join("");
+    }
+
+    async function refreshDashboard() {
+      try {
+        const res = await fetch(`${API}/api/dashboard`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        document.getElementById("engine-status-text").textContent = "Connected to HiveMQ & FastAPI (127.0.0.1:8000)";
+        renderAll(data);
+      } catch (e) {
+        document.getElementById("engine-status-text").textContent = "Backend offline — start uvicorn on 127.0.0.1:8000";
+      }
     }
 
     async function simTrigger(mode) {
       await fetch(`${API}/api/simulate/${mode}`, { method: "POST" });
-      refresh();
+      refreshDashboard();
     }
 
-    async function refresh() {
+    setInterval(() => {
       document.getElementById("live-clock").textContent = new Date().toLocaleTimeString();
-      try {
-        const res = await fetch(`${API}/api/dashboard`);
-        const data = await res.json();
-        allNodes = data.nodes;
+    }, 1000);
 
-        // KPIs
-        document.getElementById("kpi-total").textContent = data.summary.total_nodes;
-        document.getElementById("kpi-bins").textContent = data.summary.bins_almost_full;
-        document.getElementById("kpi-tanks").textContent = data.summary.tanks_empty;
-        document.getElementById("kpi-faults").textContent = data.summary.sensor_faults;
-        document.getElementById("kpi-stops").textContent = data.route.stops.length;
-        document.getElementById("kpi-dist").textContent = data.route.total_distance_km + " km";
-
-        document.getElementById("nav-alert-count").textContent = data.alerts.length;
-        document.getElementById("nav-route-count").textContent = data.route.stops.length;
-
-        // Status counts
-        document.getElementById("cnt-crit").textContent = allNodes.filter(n => n.severity === "CRITICAL").length;
-        document.getElementById("cnt-med").textContent = allNodes.filter(n => n.severity === "MEDIUM").length;
-        document.getElementById("cnt-norm").textContent = allNodes.filter(n => n.severity === "NORMAL").length;
-        document.getElementById("cnt-fault").textContent = allNodes.filter(n => n.severity === "FAULT").length;
-
-        // Alert strip
-        const strip = document.getElementById("alert-strip");
-        if (data.alerts.length) {
-          strip.style.display = "block";
-          strip.textContent = "🚨 " + data.alerts.map(a => a.message).join("   |   ");
-        } else {
-          strip.style.display = "none";
-        }
-
-        // Markers on both maps
-        allNodes.forEach(n => {
-          const col = sevColor(n.severity);
-          const popupHtml = `<b>${n.name}</b><br>Occupied: <b>${n.fill_pct}%</b> | Gas: <b>${n.gas_ppm} ppm</b><br>Sensor: ${n.sensor_status}`;
-          [ [dashMap, dashMarkers], [fullMap, fullMarkers] ].forEach(([mObj, store]) => {
-            if (!store[n.node_id]) {
-              store[n.node_id] = L.circleMarker([n.lat, n.lng], { radius: 11, color: "#fff", weight: 2.5, fillOpacity: 0.92 })
-                .addTo(mObj).on("click", () => selectNode(n.node_id));
-            }
-            store[n.node_id].setStyle({ fillColor: col }).bindPopup(popupHtml);
-          });
-        });
-
-        const cur = allNodes.find(x => x.node_id === selectedId) || allNodes[0];
-        if (cur) renderInspector(cur);
-
-        // Right Fleet List (Small compact vehicle cards)
-        const stops = data.route.stops;
-        document.getElementById("dash-fleet").innerHTML = stops.length
-          ? stops.map(s => `
-            <div class="fleet-item" onclick="selectNode('${s.node_id}')" style="cursor:pointer;">
-              <div class="fleet-left">
-                <div class="mini-truck">${miniTruckSVG}</div>
-                <div class="fleet-info">
-                  <strong>Stop #${s.step} • ${s.node_id}</strong>
-                  <span>${s.action} (${s.fill_pct}% • ${s.leg_km} km)</span>
-                </div>
-              </div>
-              <span class="status-pill" style="background:#fee2e2; color:#dc2626;">On Route</span>
-            </div>`).join("")
-          : `<div style="font-size:0.8rem; color:#64748b;">No urgent dispatches required.</div>`;
-
-        // Route Tab Map & Steps
-        routeLayer.clearLayers();
-        const coords = [[data.route.depot.lat, data.route.depot.lng]];
-        L.marker([data.route.depot.lat, data.route.depot.lng]).addTo(routeLayer).bindPopup("SVCE Main Gate Depot");
-        stops.forEach(s => {
-          coords.push([s.lat, s.lng]);
-          L.circleMarker([s.lat, s.lng], { radius: 10, color: "#fff", fillColor: "#ef4444", fillOpacity: 0.95 })
-            .addTo(routeLayer).bindPopup(`Stop #${s.step}: ${s.name}`);
-        });
-        if (coords.length > 1) L.polyline(coords, { color: "#0284c7", weight: 4, dashArray: "6,6" }).addTo(routeLayer);
-
-        document.getElementById("route-meta").innerHTML =
-          `Total Stops: <b>${stops.length}</b> • Total Distance: <b>${data.route.total_distance_km} km</b> • Est. Time: <b>${data.route.est_time_mins} mins</b>`;
-        document.getElementById("route-list").innerHTML = stops.map(s => `
-          <div class="fleet-item">
-            <div class="fleet-left">
-              <div class="mini-truck">${miniTruckSVG}</div>
-              <div class="fleet-info">
-                <strong>#${s.step} ${s.name} (${s.area})</strong>
-                <span>${s.action} • Occupied: ${s.fill_pct}% • Gas: ${s.gas_ppm} ppm • +${s.leg_km} km</span>
-              </div>
-            </div>
-          </div>`).join("") || "All campus bins & tanks are within normal range.";
-
-        // Assets Table
-        document.getElementById("assets-tbody").innerHTML = allNodes.map(n => {
-          const col = sevColor(n.severity);
-          return `<tr onclick="openSection('dashboard', document.querySelector('.nav-item')); selectNode('${n.node_id}');">
-            <td><b>${n.node_id}</b></td><td>${n.area}</td><td>${n.type.toUpperCase()}</td>
-            <td><b>${n.fill_pct}%</b></td><td>${n.gas_ppm} ppm</td><td>${n.sensor_status}</td>
-            <td><span class="status-pill" style="background:${col}20; color:${col};">${n.severity}</span></td>
-          </tr>`;
-        }).join("");
-
-        // Alerts Section
-        document.getElementById("alerts-full-list").innerHTML = data.alerts.length
-          ? data.alerts.map(a => `<div class="fleet-item" style="border-left:4px solid ${a.severity==='FAULT'?'#9333ea':'#ef4444'};">
-              <div><strong>${a.node_id}</strong> — ${a.message}</div>
-              <span class="status-pill" style="background:#fee2e2; color:#dc2626;">${a.severity}</span>
-            </div>`).join("")
-          : `<div style="color:#64748b; font-size:0.85rem;">No active alerts or sensor failures.</div>`;
-
-        // IoT & Gas Sensors Cards
-        document.getElementById("sensors-grid").innerHTML = allNodes.map(n => `
-          <div class="panel">
-            <h3>${n.node_id} <span style="font-size:0.7rem; color:#0284c7;">${n.source}</span></h3>
-            <div style="font-size:0.8rem; line-height:1.6;">
-              Area: <b>${n.area}</b><br/>
-              Occupied Level: <b>${n.fill_pct}%</b><br/>
-              MQ-135 Gas Reading: <b>${n.gas_ppm} ppm</b><br/>
-              Hardware Health: <b style="color:${n.sensor_status==='OK'?'#16a34a':'#9333ea'};">${n.sensor_status}</b><br/>
-              Last Telemetry: <b>${n.last_seen}</b>
-            </div>
-          </div>`).join("");
-
-      } catch (e) { console.error(e); }
-    }
-
-    setInterval(refresh, 2000);
-    refresh();
+    refreshDashboard();
+    setInterval(refreshDashboard, 2500);
   </script>
 </body>
 </html>
