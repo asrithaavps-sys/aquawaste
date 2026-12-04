@@ -92,7 +92,7 @@
     .kpi-meta span { display: block; font-size: 0.67rem; color: #64748b; font-weight: 700; text-transform: uppercase; }
     .kpi-meta strong { font-size: 1.18rem; color: #0f172a; font-weight: 800; }
 
-    /* 3-COLUMN COMMAND CENTER (Matches CivixAI Layout) */
+    /* 3-COLUMN COMMAND CENTER */
     .dash-grid { display: grid; grid-template-columns: 225px 1fr 275px; gap: 12px; flex: 1; min-height: 430px; }
     .panel {
       background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 13px;
@@ -126,7 +126,7 @@
       font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
 
-    .map-canvas { flex: 1; border-radius: 10px; border: 1px solid #cbd5e1; min-height: 350px; background: #eef2f6; }
+    .map-canvas { flex: 1; border-radius: 10px; border: 1px solid #cbd5e1; min-height: 360px; background: #1e293b; }
     .map-legend {
       display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.75rem; color: #475569; font-weight: 600;
       margin-top: 9px; padding-top: 7px; border-top: 1px solid #f1f5f9; justify-content: center;
@@ -134,22 +134,22 @@
 
     /* CUSTOM NUMBERED WAYPOINT & TRUCK MARKERS */
     .depot-pin {
-      width: 30px; height: 30px; border-radius: 50%; background: #0284c7; color: #fff;
-      border: 3px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-      display: flex; align-items: center; justify-content: center; font-size: 14px;
+      width: 32px; height: 32px; border-radius: 50%; background: #0284c7; color: #fff;
+      border: 3px solid #ffffff; box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
     }
     .stop-pin {
-      width: 24px; height: 24px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 11px;
-      border: 2.5px solid #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.28);
+      width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 11px;
+      border: 2.5px solid #ffffff; box-shadow: 0 3px 7px rgba(0,0,0,0.45);
       display: flex; align-items: center; justify-content: center;
     }
     .truck-pin {
-      width: 32px; height: 22px; border-radius: 6px; color: #fff;
-      border: 2px solid #ffffff; box-shadow: 0 3px 8px rgba(0,0,0,0.32);
+      width: 34px; height: 24px; border-radius: 6px; color: #fff;
+      border: 2px solid #ffffff; box-shadow: 0 3px 9px rgba(0,0,0,0.5);
       display: flex; align-items: center; justify-content: center;
     }
 
-    /* LIVE VEHICLE / DISPATCH TRACKING CARDS (Right Panel) */
+    /* LIVE VEHICLE / DISPATCH TRACKING CARDS */
     .fleet-item {
       display: flex; align-items: center; justify-content: space-between; padding: 9px;
       border: 1px solid #e2e8f0; border-radius: 9px; margin-bottom: 8px; background: #ffffff;
@@ -195,7 +195,7 @@
         <div class="logo-icon">CP</div>
         <div class="logo-text">
           <strong>CIVIC PULSE</strong>
-          <span>Smart Water & Waste AI</span>
+          <span>SVCE Water & Waste AI</span>
         </div>
       </div>
 
@@ -204,7 +204,7 @@
           <span class="nav-left">🏠 Dashboard</span>
         </li>
         <li class="nav-item" onclick="openSection('livemap', this)">
-          <span class="nav-left">🗺️ Live Map</span>
+          <span class="nav-left">🛰️ SVCE Drone View</span>
         </li>
         <li class="nav-item" onclick="openSection('routes', this)">
           <span class="nav-left">🛣️ Smart Routes</span>
@@ -235,8 +235,8 @@
   <div class="main-shell">
     <header class="topbar">
       <div class="title-area">
-        <h1 id="page-heading">INTELLIGENT COLLECTION & WATER ROUTE OPTIMIZATION</h1>
-        <p>AI-Powered Routing for Efficient, Sustainable & Cost-Effective Campus Water & Waste Management</p>
+        <h1 id="page-heading">SVCE INTELLIGENT COLLECTION & WATER ROUTE OPTIMIZATION</h1>
+        <p>Full-Campus Aerial Telemetry • Main Block, Girls Hostel, Smart Bins & Hazardous Gas Monitoring</p>
       </div>
       <div class="top-right">
         <span class="pill-live"><span class="pulse-dot"></span> LIVE</span>
@@ -282,7 +282,7 @@
       <!-- DASHBOARD VIEW -->
       <section id="sec-dashboard" class="section-view active">
         <div class="dash-grid">
-          <!-- LEFT COLUMN: ROUTE OVERVIEW & SELECTED NODE -->
+          <!-- LEFT COLUMN -->
           <div style="display:flex; flex-direction:column; gap:12px;">
             <div class="panel">
               <h3>Route Overview</h3>
@@ -294,39 +294,39 @@
                 <span style="font-weight:700;">Total Stops</span><strong id="overview-stops" style="color:#0284c7;">0</strong>
               </div>
               <div class="stat-line" style="border-bottom:none;">
-                <span style="font-weight:700;">Route Coverage</span><strong style="color:#16a34a;">96%</strong>
+                <span style="font-weight:700;">Campus Coverage</span><strong style="color:#16a34a;">98%</strong>
               </div>
             </div>
 
             <div class="panel" style="flex:1;">
               <h3>Selected Bin / Tank</h3>
-              <div id="dash-inspector" style="font-size:0.8rem; color:#475569;">Click any waypoint on the route map to inspect fill level & gas ppm.</div>
+              <div id="dash-inspector" style="font-size:0.8rem; color:#475569;">Click any marker on the SVCE aerial map to inspect fill level & gas ppm.</div>
             </div>
           </div>
 
-          <!-- CENTER COLUMN: VECTOR STREET ROUTE MAP (CivixAI Style) -->
+          <!-- CENTER COLUMN: SVCE FULL-CAMPUS AERIAL DRONE IMAGE OVERLAY MAP -->
           <div class="panel">
             <div class="map-header-bar">
               <div class="map-filters">
                 <select id="zone-filter" class="filter-select" onchange="applyMapFilter()">
-                  <option value="ALL">All Zones</option>
-                  <option value="SVCE Admin Block">Admin Block</option>
-                  <option value="SVCE ECE Block">ECE Block</option>
-                  <option value="SVCE Canteen">Canteen Zone</option>
-                  <option value="SVCE Hostel Zone">Hostel Zone</option>
-                  <option value="SVCE Library">Library Gate</option>
-                  <option value="SVCE Workshop">Workshop Zone</option>
+                  <option value="ALL">All SVCE Campus Zones</option>
+                  <option value="SVCE Admin Block">Admin Block Roof</option>
+                  <option value="SVCE ECE Block">ECE East Wing</option>
+                  <option value="SVCE Canteen">Central Lawn & Canteen</option>
+                  <option value="SVCE Hostel Zone">Girls Hostel (Right Wing)</option>
+                  <option value="SVCE Library">North-West Library Wing</option>
+                  <option value="SVCE Workshop">East Hostel Corner</option>
                 </select>
                 <select id="route-filter" class="filter-select" onchange="applyMapFilter()">
                   <option value="ALL">All Routes (4)</option>
-                  <option value="R1">Route 12A • North-East Waste</option>
-                  <option value="R2">Route 8B • South Canteen</option>
-                  <option value="R3">Route 5C • West Water Tanker</option>
-                  <option value="R4">Route 3D • Workshop Zone</option>
+                  <option value="R1">Route 12A • Main & ECE</option>
+                  <option value="R2">Route 8B • Canteen & Hostel</option>
+                  <option value="R3">Route 5C • Admin Roof Tank</option>
+                  <option value="R4">Route 3D • Girls Hostel Tank</option>
                 </select>
               </div>
               <div class="search-box">
-                <input id="dash-search" list="svce-areas" placeholder="Search campus zone..." />
+                <input id="dash-search" list="svce-areas" placeholder="Search SVCE block..." />
                 <datalist id="svce-areas">
                   <option value="SVCE Admin Block">
                   <option value="SVCE ECE Block">
@@ -342,17 +342,17 @@
             <div id="dash-map" class="map-canvas"></div>
 
             <div class="map-legend">
-              <span><i class="dot" style="background:#0284c7;"></i>Depot (Main Gate)</span>
-              <span><i class="dot" style="background:#22c55e;"></i>Completed / Healthy</span>
+              <span><i class="dot" style="background:#0284c7;"></i>Main Gate & Bus Bay Hub</span>
+              <span><i class="dot" style="background:#22c55e;"></i>Healthy / Low</span>
               <span><i class="dot" style="background:#ef4444;"></i>Critical Dispatch</span>
-              <span><i class="dot" style="background:#f59e0b;"></i>Medium / In Progress</span>
+              <span><i class="dot" style="background:#f59e0b;"></i>Medium Level</span>
               <span><i class="dot" style="background:#9333ea;"></i>Sensor Fault</span>
             </div>
           </div>
 
           <!-- RIGHT COLUMN: LIVE VEHICLE TRACKING -->
           <div class="panel">
-            <h3>Live Vehicle Tracking <span style="font-size:0.7rem; color:#0284c7; font-weight:700;">4 Active</span></h3>
+            <h3>Live Dispatch Tracking <span style="font-size:0.7rem; color:#0284c7; font-weight:700;">4 Active</span></h3>
             <div id="dash-fleet" style="overflow-y:auto;"></div>
           </div>
         </div>
@@ -361,7 +361,7 @@
       <!-- LIVE MAP FULL VIEW -->
       <section id="sec-livemap" class="section-view">
         <div class="panel" style="flex:1;">
-          <h3>Full-Screen Campus Route & Telemetry Map</h3>
+          <h3>Full-Screen SVCE Campus Drone Map</h3>
           <div class="map-header-bar">
             <div class="search-box" style="max-width:420px;">
               <input id="full-search" list="svce-areas" placeholder="Type SVCE area name to zoom..." />
@@ -376,7 +376,7 @@
       <section id="sec-routes" class="section-view">
         <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:14px; flex:1;">
           <div class="panel">
-            <h3>Optimized Multi-Vehicle Collection & Tanker Routes</h3>
+            <h3>Optimized Campus Collection & Tanker Routes</h3>
             <div id="route-map" class="map-canvas"></div>
           </div>
           <div class="panel">
@@ -430,78 +430,77 @@
     const MQTT_TOPIC = "svce/hyperion2026/asritha_team/telemetry";
     const LOCAL_API = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") ? "" : null;
 
-    const DEPOT = { lat: 13.1548, lng: 77.6290, name: "SVCE Main Gate Utility Depot" };
+    // Image coordinate space matching the wide SVCE campus photo (width: 1000, height: 680)
+    const IMG_BOUNDS = [[0, 0], [680, 1000]];
+    const DEPOT = { lat: 215, lng: 545, name: "SVCE Main Gate & Bus Bay Dispatch Hub" };
 
-    // Pre-seeded SVCE Campus Nodes
+    // Pre-seeded SVCE Campus Nodes calibrated to the wide campus aerial view
     const nodesMap = {
       "SVCE-MAIN-TANK": {
         node_id: "SVCE-MAIN-TANK", name: "SVCE Admin Block Overhead Tank", type: "water",
-        area: "SVCE Admin Block", lat: 13.1538, lng: 77.6305, fill_pct: 8.0, gas_ppm: 110,
+        area: "SVCE Admin Block", lat: 465, lng: 285, fill_pct: 8.0, gas_ppm: 110,
         sensor_status: "OK", source: "Wokwi-ESP32-Slot", last_seen: "Live"
       },
       "SVCE-ECE-BIN": {
-        node_id: "SVCE-ECE-BIN", name: "ECE Dept Block Smart Bin", type: "waste",
-        area: "SVCE ECE Block", lat: 13.1531, lng: 77.6312, fill_pct: 86.0, gas_ppm: 420,
+        node_id: "SVCE-ECE-BIN", name: "ECE Dept East Wing Smart Bin", type: "waste",
+        area: "SVCE ECE Block", lat: 375, lng: 505, fill_pct: 86.0, gas_ppm: 420,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       },
       "SVCE-CANTEEN-BIN": {
-        node_id: "SVCE-CANTEEN-BIN", name: "SVCE Food Court Compactor Bin", type: "waste",
-        area: "SVCE Canteen", lat: 13.1524, lng: 77.6319, fill_pct: 54.0, gas_ppm: 290,
+        node_id: "SVCE-CANTEEN-BIN", name: "SVCE Central Lawn & Canteen Bin", type: "waste",
+        area: "SVCE Canteen", lat: 335, lng: 695, fill_pct: 54.0, gas_ppm: 290,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       },
       "SVCE-HOSTEL-TANK": {
-        node_id: "SVCE-HOSTEL-TANK", name: "Boys & Girls Hostel Sump Tank", type: "water",
-        area: "SVCE Hostel Zone", lat: 13.1516, lng: 77.6292, fill_pct: 48.0, gas_ppm: 95,
+        node_id: "SVCE-HOSTEL-TANK", name: "Girls Hostel Overhead & Sump Tank", type: "water",
+        area: "SVCE Hostel Zone", lat: 470, lng: 785, fill_pct: 48.0, gas_ppm: 95,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       },
       "SVCE-LIBRARY-BIN": {
-        node_id: "SVCE-LIBRARY-BIN", name: "Central Library & Gate Bin", type: "waste",
-        area: "SVCE Library", lat: 13.1544, lng: 77.6298, fill_pct: 18.0, gas_ppm: 130,
+        node_id: "SVCE-LIBRARY-BIN", name: "North-West Solar Wing & Library Bin", type: "waste",
+        area: "SVCE Library", lat: 460, lng: 85, fill_pct: 18.0, gas_ppm: 130,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       },
       "SVCE-WORKSHOP-BIN": {
-        node_id: "SVCE-WORKSHOP-BIN", name: "Mechanical Workshop Bin", type: "waste",
-        area: "SVCE Workshop", lat: 13.1520, lng: 77.6301, fill_pct: 82.0, gas_ppm: 510,
+        node_id: "SVCE-WORKSHOP-BIN", name: "East Hostel Corner Smart Bin", type: "waste",
+        area: "SVCE Workshop", lat: 325, lng: 915, fill_pct: 82.0, gas_ppm: 510,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       }
     };
 
-    // Multi-color Fleet Routes matching CivixAI visual style
+    // Multi-color Fleet Routes traced along the SVCE campus roads & walkways
     const fleetRoutes = [
       {
-        id: "R1", vehicle: "Vehicle VH-102", routeName: "Route 12A • North-East Waste",
-        color: "#16a34a", targetNode: "SVCE-ECE-BIN", eta: "12 min",
+        id: "R1", vehicle: "Vehicle VH-102", routeName: "Route 12A • Main Building & ECE",
+        color: "#16a34a", targetNode: "SVCE-ECE-BIN", eta: "10 min",
         waypoints: [
-          [13.1548, 77.6290], [13.1546, 77.6294], [13.1544, 77.6298],
-          [13.1538, 77.6305], [13.1534, 77.6309], [13.1531, 77.6312]
+          [215, 545], [245, 545], [320, 545], [375, 505]
         ],
-        truckPos: [13.1538, 77.6305]
+        truckPos: [295, 545]
       },
       {
-        id: "R2", vehicle: "Vehicle VH-103", routeName: "Route 8B • South Canteen",
-        color: "#0284c7", targetNode: "SVCE-CANTEEN-BIN", eta: "18 min",
+        id: "R2", vehicle: "Vehicle VH-103", routeName: "Route 8B • Canteen & East Hostel",
+        color: "#0284c7", targetNode: "SVCE-WORKSHOP-BIN", eta: "14 min",
         waypoints: [
-          [13.1548, 77.6290], [13.1542, 77.6302], [13.1535, 77.6315],
-          [13.1529, 77.6318], [13.1524, 77.6319]
+          [215, 545], [240, 680], [335, 695], [265, 830], [325, 915]
         ],
-        truckPos: [13.1535, 77.6315]
+        truckPos: [255, 780]
       },
       {
-        id: "R3", vehicle: "Tanker WT-104", routeName: "Route 5C • West Water Refill",
-        color: "#f59e0b", targetNode: "SVCE-MAIN-TANK", eta: "8 min",
+        id: "R3", vehicle: "Tanker WT-104", routeName: "Route 5C • Admin Roof Tank",
+        color: "#f59e0b", targetNode: "SVCE-MAIN-TANK", eta: "7 min",
         waypoints: [
-          [13.1548, 77.6290], [13.1538, 77.6291], [13.1527, 77.6291],
-          [13.1516, 77.6292], [13.1528, 77.6299], [13.1538, 77.6305]
+          [215, 545], [225, 285], [345, 285], [465, 285]
         ],
-        truckPos: [13.1527, 77.6291]
+        truckPos: [315, 285]
       },
       {
-        id: "R4", vehicle: "Vehicle VH-105", routeName: "Route 3D • Workshop Zone",
-        color: "#9333ea", targetNode: "SVCE-WORKSHOP-BIN", eta: "10 min",
+        id: "R4", vehicle: "Tanker WT-105", routeName: "Route 3D • Girls Hostel Tank",
+        color: "#9333ea", targetNode: "SVCE-HOSTEL-TANK", eta: "9 min",
         waypoints: [
-          [13.1548, 77.6290], [13.1537, 77.6295], [13.1528, 77.6298], [13.1520, 77.6301]
+          [215, 545], [245, 575], [435, 575], [470, 785]
         ],
-        truckPos: [13.1528, 77.6298]
+        truckPos: [405, 575]
       }
     ];
 
@@ -509,17 +508,21 @@
     let allNodes = [];
     let selectedId = "SVCE-ECE-BIN";
 
-    // Crisp Light Vector Street Map (CartoDB Positron) matching CivixAI screenshot
-    const vectorStreetTile = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+    function createAerialMap(elementId) {
+      const m = L.map(elementId, {
+        crs: L.CRS.Simple,
+        minZoom: -1,
+        maxZoom: 2,
+        zoomSnap: 0.25
+      });
+      L.imageOverlay("svce-aerial.jpg", IMG_BOUNDS).addTo(m);
+      m.fitBounds(IMG_BOUNDS);
+      return m;
+    }
 
-    const dashMap = L.map("dash-map", { zoomControl: true }).setView([13.1532, 77.6304], 16);
-    L.tileLayer(vectorStreetTile, { maxZoom: 20, attribution: "&copy; OpenStreetMap &copy; CARTO" }).addTo(dashMap);
-
-    const fullMap = L.map("full-map").setView([13.1532, 77.6304], 16);
-    L.tileLayer(vectorStreetTile, { maxZoom: 20 }).addTo(fullMap);
-
-    const routeMap = L.map("route-map").setView([13.1532, 77.6304], 16);
-    L.tileLayer(vectorStreetTile, { maxZoom: 20 }).addTo(routeMap);
+    const dashMap = createAerialMap("dash-map");
+    const fullMap = createAerialMap("full-map");
+    const routeMap = createAerialMap("route-map");
 
     const dashVisualLayer = L.layerGroup().addTo(dashMap);
     const fullVisualLayer = L.layerGroup().addTo(fullMap);
@@ -527,12 +530,9 @@
 
     const truckSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`;
 
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const r = 6371.0;
-      const p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
-      const dp = (lat2 - lat1) * Math.PI / 180, dl = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
-      return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    function distKm(lat1, lng1, lat2, lng2) {
+      const px = Math.hypot(lat2 - lat1, lng2 - lng1);
+      return Math.round((px * 0.00045) * 100) / 100;
     }
 
     function classifyNode(n) {
@@ -582,64 +582,62 @@
       return "#22c55e";
     }
 
-    function renderCivixMap(layerGroup, mapObj, selectedRouteId = "ALL") {
+    function renderAerialOverlay(layerGroup, selectedRouteId = "ALL") {
       layerGroup.clearLayers();
 
-      // 1. Draw colored multi-route polylines & intermediate waypoint dots
+      // 1. Colored Route Polylines & Waypoint Markers
       fleetRoutes.forEach(rt => {
         if (selectedRouteId !== "ALL" && rt.id !== selectedRouteId) return;
 
         L.polyline(rt.waypoints, {
           color: rt.color,
           weight: 5,
-          opacity: 0.88,
+          opacity: 0.92,
           lineJoin: "round"
         }).addTo(layerGroup);
 
-        // Numbered waypoint stops along each route
         rt.waypoints.slice(1, -1).forEach((pt, idx) => {
           const stopIcon = L.divIcon({
             className: "",
             html: `<div class="stop-pin" style="background:${rt.color};">${idx + 1}</div>`,
-            iconSize: [24, 24],
-            iconAnchor: [12, 12]
+            iconSize: [26, 26],
+            iconAnchor: [13, 13]
           });
           L.marker(pt, { icon: stopIcon })
             .addTo(layerGroup)
             .bindPopup(`<strong>${rt.routeName}</strong><br/>Waypoint #${idx + 1}`);
         });
 
-        // Animated Vehicle / Tanker Icon on the route
         const vIcon = L.divIcon({
           className: "",
           html: `<div class="truck-pin" style="background:${rt.color};">${truckSVG}</div>`,
-          iconSize: [32, 22],
-          iconAnchor: [16, 11]
+          iconSize: [34, 24],
+          iconAnchor: [17, 12]
         });
         L.marker(rt.truckPos, { icon: vIcon })
           .addTo(layerGroup)
           .bindPopup(`<strong>${rt.vehicle}</strong><br/>${rt.routeName}<br/>ETA: ${rt.eta}`);
       });
 
-      // 2. Central Blue Depot Icon (SVCE Main Gate)
+      // 2. Central Main Gate & Bus Bay Dispatch Hub
       const depotIcon = L.divIcon({
         className: "",
         html: `<div class="depot-pin">🏠</div>`,
-        iconSize: [30, 30],
-        iconAnchor: [15, 15]
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
       });
       L.marker([DEPOT.lat, DEPOT.lng], { icon: depotIcon })
         .addTo(layerGroup)
-        .bindPopup(`<strong>${DEPOT.name}</strong><br/>Central Dispatch & Fleet Hub`);
+        .bindPopup(`<strong>${DEPOT.name}</strong><br/>Central Campus Dispatch Hub`);
 
       // 3. Campus Bin & Tank Status Markers
       allNodes.forEach((n, idx) => {
         const col = sevColor(n.severity);
         const nodeIcon = L.divIcon({
           className: "",
-          html: `<div class="stop-pin" style="background:${col}; width:26px; height:26px;">${idx + 1}</div>`,
-          iconSize: [26, 26],
-          iconAnchor: [13, 13]
+          html: `<div class="stop-pin" style="background:${col}; width:28px; height:28px;">${idx + 1}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
         });
         const m = L.marker([n.lat, n.lng], { icon: nodeIcon }).addTo(layerGroup);
         m.bindPopup(`<strong>${n.name}</strong><br/>${n.area}<br/>Status: <b>${n.severity}</b> (${n.fill_pct}% fill, ${n.gas_ppm} ppm)`);
@@ -650,15 +648,15 @@
     function applyMapFilter() {
       const zVal = document.getElementById("zone-filter").value;
       const rVal = document.getElementById("route-filter").value;
-      renderCivixMap(dashVisualLayer, dashMap, rVal);
+      renderAerialOverlay(dashVisualLayer, rVal);
       if (zVal !== "ALL") {
         const match = allNodes.find(n => n.area === zVal);
         if (match) {
           selectNode(match.node_id);
-          dashMap.setView([match.lat, match.lng], 17);
+          dashMap.setView([match.lat, match.lng], 0.75);
         }
       } else {
-        dashMap.setView([13.1532, 77.6304], 16);
+        dashMap.fitBounds(IMG_BOUNDS);
       }
     }
 
@@ -698,12 +696,11 @@
       while (remaining.length > 0) {
         let bestIdx = 0, bestDist = Infinity;
         remaining.forEach((cand, idx) => {
-          const d = haversineKm(currLat, currLng, cand.lat, cand.lng);
+          const d = distKm(currLat, currLng, cand.lat, cand.lng);
           if (d < bestDist) { bestDist = d; bestIdx = idx; }
         });
         const next = remaining.splice(bestIdx, 1)[0];
-        const legKm = Math.round(bestDist * 100) / 100;
-        totalKm = Math.round((totalKm + legKm) * 100) / 100;
+        totalKm = Math.round((totalKm + bestDist) * 100) / 100;
         stops.push({
           step: stops.length + 1,
           node_id: next.node_id,
@@ -714,7 +711,7 @@
           gas_ppm: next.gas_ppm,
           lat: next.lat,
           lng: next.lng,
-          leg_km: legKm,
+          leg_km: bestDist,
           action: next.type === "waste" ? "Empty Smart Bin" : "Dispatch Water Tanker"
         });
         currLat = next.lat;
@@ -751,8 +748,8 @@
         name: raw.name || existing.name || nid,
         type: raw.type || existing.type || "waste",
         area: raw.area || raw.zone || existing.area || "SVCE Campus",
-        lat: Number(raw.lat ?? existing.lat ?? 13.1535),
-        lng: Number(raw.lng ?? existing.lng ?? 77.6305),
+        lat: existing.lat ?? 315,
+        lng: existing.lng ?? 492,
         fill_pct: fill,
         gas_ppm: Number(raw.gas_ppm ?? raw.quality_idx ?? existing.gas_ppm ?? 150),
         sensor_status: raw.sensor_status || "OK",
@@ -770,14 +767,18 @@
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       document.getElementById(`sec-${sec}`).classList.add("active");
       if (el) el.classList.add("active");
-      setTimeout(() => { dashMap.invalidateSize(); fullMap.invalidateSize(); routeMap.invalidateSize(); }, 150);
+      setTimeout(() => {
+        dashMap.invalidateSize(); dashMap.fitBounds(IMG_BOUNDS);
+        fullMap.invalidateSize(); fullMap.fitBounds(IMG_BOUNDS);
+        routeMap.invalidateSize(); routeMap.fitBounds(IMG_BOUNDS);
+      }, 150);
     }
 
     function selectNode(nid) {
       selectedId = nid;
       const n = allNodes.find(x => x.node_id === nid);
       if (!n) return;
-      dashMap.setView([n.lat, n.lng], 17);
+      dashMap.setView([n.lat, n.lng], 0.75);
       renderInspector(n);
     }
 
@@ -787,7 +788,7 @@
       const match = allNodes.find(n => n.area.toLowerCase().includes(q) || n.name.toLowerCase().includes(q));
       if (match) {
         selectNode(match.node_id);
-        mapObj.setView([match.lat, match.lng], 17);
+        mapObj.setView([match.lat, match.lng], 0.75);
       }
     }
 
@@ -851,14 +852,13 @@
       document.getElementById("cnt-fault").textContent = fault;
 
       const rVal = document.getElementById("route-filter").value;
-      renderCivixMap(dashVisualLayer, dashMap, rVal);
-      renderCivixMap(fullVisualLayer, fullMap, "ALL");
-      renderCivixMap(routeVisualLayer, routeMap, "ALL");
+      renderAerialOverlay(dashVisualLayer, rVal);
+      renderAerialOverlay(fullVisualLayer, "ALL");
+      renderAerialOverlay(routeVisualLayer, "ALL");
 
       const activeNode = allNodes.find(x => x.node_id === selectedId) || allNodes[0];
       if (activeNode) renderInspector(activeNode);
 
-      // Live Vehicle Tracking cards (Matches CivixAI right panel)
       const fleetEl = document.getElementById("dash-fleet");
       fleetEl.innerHTML = fleetRoutes.map(rt => {
         const target = nodesMap[rt.targetNode] || { area: "SVCE Campus", fill_pct: 50, severity: "NORMAL" };
@@ -979,7 +979,7 @@
     }, 1000);
 
     renderAll(buildLocalState());
-    setTimeout(() => { dashMap.invalidateSize(); }, 200);
+    setTimeout(() => { dashMap.invalidateSize(); dashMap.fitBounds(IMG_BOUNDS); }, 200);
   </script>
 </body>
 </html>
