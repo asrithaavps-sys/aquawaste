@@ -434,7 +434,7 @@
           <h3>All SVCE Smart Bins & Overhead Water Tanks</h3>
           <table>
             <thead>
-              <tr><th>Node ID</th><th>Sensor Name & Location</th><th>Hardware / Type</th><th>Occupied Level</th><th>Gas (MQ-2)</th><th>Sensor Health</th><th>Status</th><th>Action</th></tr>
+              <tr><th>Node ID</th><th>Sensor Name</th><th>Hardware / Type</th><th>Occupied Level</th><th>Gas (MQ-2)</th><th>Sensor Health</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody id="assets-tbody"></tbody>
           </table>
@@ -559,7 +559,6 @@
       }
     };
 
-    // Load saved nodes from localStorage or fall back to defaults
     function loadSavedNodes() {
       try {
         const raw = localStorage.getItem(NODES_STORAGE_KEY);
@@ -579,7 +578,6 @@
       localStorage.setItem(NODES_STORAGE_KEY, JSON.stringify(nodesMap));
     }
 
-    // Multi-color Fleet Routes traced along the SVCE campus roads & walkways
     const fleetRoutes = [
       {
         id: "R1", vehicle: "Vehicle VH-102", routeName: "Route 12A • Main Building & ECE",
@@ -620,7 +618,6 @@
     let selectedId = Object.keys(nodesMap)[1] || Object.keys(nodesMap)[0] || "";
     let clickToPlaceMode = false;
 
-    // Update both sensor name and sensor hardware/type
     function updateSensorDetails(nid, nameInputId, typeSelectId) {
       const n = nodesMap[nid];
       if (!n) return;
@@ -641,7 +638,6 @@
       renderAll(buildLocalState());
     }
 
-    // Add a new sensor node from the form or map click
     function addNewSensorFromForm(customLat = null, customLng = null) {
       const rawId = document.getElementById("new-node-id").value.trim().toUpperCase().replace(/\s+/g, "-");
       const rawName = document.getElementById("new-node-name").value.trim();
@@ -653,7 +649,6 @@
       const displayName = rawName || `Campus Sensor #${count}`;
       const [cat, hw] = rawTypeVal.split("|");
 
-      // Spread newly added sensors cleanly across the campus if coordinates were not clicked
       const lat = customLat !== null ? Math.round(customLat) : Math.min(580, Math.max(180, 290 + ((count * 47) % 210)));
       const lng = customLng !== null ? Math.round(customLng) : Math.min(920, Math.max(100, 160 + ((count * 137) % 720)));
 
@@ -682,7 +677,6 @@
       renderAll(buildLocalState());
     }
 
-    // Delete any sensor node
     function deleteSensor(nid) {
       if (!nodesMap[nid]) return;
       delete nodesMap[nid];
@@ -1213,7 +1207,7 @@
         return `
           <tr onclick="selectNode('${n.node_id}'); openSection('dashboard', document.querySelector('.nav-item'));">
             <td><strong>${n.node_id}</strong></td>
-            <td><strong>${n.shortLabel}</strong> <span style="color:#64748b;">(${n.area})</span></td>
+            <td><strong>${n.shortLabel}</strong></td>
             <td><span style="font-weight:600; color:#0284c7;">${n.type.toUpperCase()}</span><br/><span style="font-size:0.72rem; color:#64748b;">${n.sensorHardware || ""}</span></td>
             <td>${levelText}</td>
             <td>${n.gas_ppm} ppm</td>
