@@ -93,7 +93,7 @@
     .kpi-meta strong { font-size: 1.18rem; color: #0f172a; font-weight: 800; }
 
     /* 3-COLUMN COMMAND CENTER */
-    .dash-grid { display: grid; grid-template-columns: 225px 1fr 275px; gap: 12px; flex: 1; min-height: 430px; }
+    .dash-grid { display: grid; grid-template-columns: 235px 1fr 275px; gap: 12px; flex: 1; min-height: 430px; }
     .panel {
       background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 13px;
       display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
@@ -190,6 +190,24 @@
     .mini-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 5px; text-align: center; }
     .mini-box span { display: block; font-size: 0.66rem; color: #64748b; }
     .mini-box strong { font-size: 0.82rem; color: #0f172a; }
+
+    /* RENAME SENSOR FORM */
+    .rename-box {
+      margin-top: 10px; padding-top: 9px; border-top: 1px dashed #cbd5e1;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .rename-box label { font-size: 0.7rem; font-weight: 700; color: #475569; text-transform: uppercase; }
+    .rename-row { display: flex; gap: 5px; }
+    .rename-input {
+      flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 0.76rem; color: #0f172a; background: #ffffff;
+    }
+    .rename-input:focus { outline: none; border-color: #0284c7; }
+    .rename-save-btn {
+      background: #0284c7; color: #ffffff; border: none; border-radius: 6px;
+      padding: 5px 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .rename-save-btn:hover { background: #0369a1; }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
@@ -317,7 +335,7 @@
 
             <div class="panel" style="flex:1;">
               <h3>Selected Bin / Tank</h3>
-              <div id="dash-inspector" style="font-size:0.8rem; color:#475569;">Click any marker on the SVCE aerial map to inspect fill level & gas ppm.</div>
+              <div id="dash-inspector" style="font-size:0.8rem; color:#475569;">Click any marker on the SVCE aerial map to inspect or rename it.</div>
             </div>
           </div>
 
@@ -327,12 +345,6 @@
               <div class="map-filters">
                 <select id="zone-filter" class="filter-select" onchange="applyMapFilter()">
                   <option value="ALL">All SVCE Campus Zones</option>
-                  <option value="SVCE Admin Block">1. Admin Block Roof Tank</option>
-                  <option value="SVCE ECE Block">2. ECE East Wing Bin</option>
-                  <option value="SVCE Canteen">3. Central Lawn & Canteen</option>
-                  <option value="SVCE Hostel Zone">4. Girls Hostel Tank (Right)</option>
-                  <option value="SVCE Library">5. Library & NW Solar Wing</option>
-                  <option value="SVCE Workshop">6. East Hostel & Workshop</option>
                 </select>
                 <select id="route-filter" class="filter-select" onchange="applyMapFilter()">
                   <option value="ALL">All Routes (4)</option>
@@ -343,15 +355,8 @@
                 </select>
               </div>
               <div class="search-box">
-                <input id="dash-search" list="svce-areas" placeholder="Search SVCE block..." />
-                <datalist id="svce-areas">
-                  <option value="SVCE Admin Block">
-                  <option value="SVCE ECE Block">
-                  <option value="SVCE Canteen">
-                  <option value="SVCE Hostel Zone">
-                  <option value="SVCE Library">
-                  <option value="SVCE Workshop">
-                </datalist>
+                <input id="dash-search" list="svce-areas" placeholder="Search sensor or block..." />
+                <datalist id="svce-areas"></datalist>
                 <button onclick="searchArea('dash-search', dashMap)">Locate</button>
               </div>
             </div>
@@ -381,7 +386,7 @@
           <h3>Full-Screen SVCE Campus Drone Map</h3>
           <div class="map-header-bar">
             <div class="search-box" style="max-width:420px;">
-              <input id="full-search" list="svce-areas" placeholder="Type SVCE area name to zoom..." />
+              <input id="full-search" list="svce-areas" placeholder="Type sensor or SVCE area name to zoom..." />
               <button onclick="searchArea('full-search', fullMap)">Zoom Area</button>
             </div>
           </div>
@@ -410,7 +415,7 @@
           <h3>All SVCE Smart Bins & Overhead Water Tanks</h3>
           <table>
             <thead>
-              <tr><th>Node ID</th><th>Location</th><th>Type</th><th>Occupied Level</th><th>Gas (MQ-2)</th><th>Sensor Health</th><th>Status</th></tr>
+              <tr><th>Node ID</th><th>Sensor Name & Location</th><th>Type</th><th>Occupied Level</th><th>Gas (MQ-2)</th><th>Sensor Health</th><th>Status</th></tr>
             </thead>
             <tbody id="assets-tbody"></tbody>
           </table>
@@ -431,10 +436,13 @@
         </div>
       </section>
 
-      <!-- SENSORS GRID -->
+      <!-- SENSORS GRID (WITH INLINE RENAME INPUTS) -->
       <section id="sec-sensors" class="section-view">
         <div class="panel">
-          <h3>IoT Telemetry Stream & Gas Concentration Diagnostics</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #f1f5f9; padding-bottom:8px;">
+            <h3 style="margin-bottom:0; border-bottom:none; padding-bottom:0;">IoT Telemetry Stream & Sensor Name Manager</h3>
+            <button class="sim-btn" onclick="resetSensorNames()">Reset Default Names</button>
+          </div>
           <div id="sensors-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;"></div>
         </div>
       </section>
@@ -446,13 +454,14 @@
   <script>
     const MQTT_TOPIC = "svce/hyperion2026/asritha_team/telemetry";
     const LOCAL_API = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") ? "" : null;
+    const NAME_STORAGE_KEY = "civicpulse_custom_sensor_names";
 
     // Image coordinate space matching the wide SVCE campus photo (width: 1000, height: 680)
     const IMG_BOUNDS = [[0, 0], [680, 1000]];
     const DEPOT = { lat: 215, lng: 545, name: "SVCE Main Gate & Bus Bay Dispatch Hub" };
 
-    // Pre-seeded SVCE Campus Nodes with explicit campus building/wing labels
-    const nodesMap = {
+    // Default SVCE Campus Nodes
+    const defaultNodes = {
       "SVCE-MAIN-TANK": {
         node_id: "SVCE-MAIN-TANK", shortLabel: "Admin Block Roof Tank",
         name: "SVCE Admin Block Overhead Tank", type: "water",
@@ -490,6 +499,16 @@
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       }
     };
+
+    // Load saved custom names from localStorage
+    const savedCustomNames = JSON.parse(localStorage.getItem(NAME_STORAGE_KEY) || "{}");
+    const nodesMap = JSON.parse(JSON.stringify(defaultNodes));
+    Object.keys(savedCustomNames).forEach(nid => {
+      if (nodesMap[nid] && savedCustomNames[nid]) {
+        nodesMap[nid].shortLabel = savedCustomNames[nid];
+        nodesMap[nid].name = savedCustomNames[nid];
+      }
+    });
 
     // Multi-color Fleet Routes traced along the SVCE campus roads & walkways
     const fleetRoutes = [
@@ -531,6 +550,49 @@
     let allNodes = [];
     let selectedId = "SVCE-ECE-BIN";
 
+    // Rename a sensor across the map, dropdowns, tables, alerts, and localStorage
+    function renameSensor(nid, inputElementId) {
+      const inputEl = document.getElementById(inputElementId);
+      if (!inputEl) return;
+      const newLabel = inputEl.value.trim();
+      if (!newLabel) return;
+
+      if (nodesMap[nid]) {
+        nodesMap[nid].shortLabel = newLabel;
+        nodesMap[nid].name = newLabel;
+      }
+      savedCustomNames[nid] = newLabel;
+      localStorage.setItem(NAME_STORAGE_KEY, JSON.stringify(savedCustomNames));
+
+      renderAll(buildLocalState());
+    }
+
+    function resetSensorNames() {
+      localStorage.removeItem(NAME_STORAGE_KEY);
+      Object.keys(savedCustomNames).forEach(k => delete savedCustomNames[k]);
+      Object.keys(defaultNodes).forEach(nid => {
+        if (nodesMap[nid]) {
+          nodesMap[nid].shortLabel = defaultNodes[nid].shortLabel;
+          nodesMap[nid].name = defaultNodes[nid].name;
+        }
+      });
+      renderAll(buildLocalState());
+    }
+
+    function syncFilterOptions() {
+      const zSel = document.getElementById("zone-filter");
+      const currentVal = zSel.value;
+      const opts = [`<option value="ALL">All SVCE Campus Zones</option>`];
+      allNodes.forEach((n, idx) => {
+        opts.push(`<option value="${n.node_id}">${idx + 1}. ${n.shortLabel}</option>`);
+      });
+      zSel.innerHTML = opts.join("");
+      zSel.value = currentVal || "ALL";
+
+      const dl = document.getElementById("svce-areas");
+      dl.innerHTML = allNodes.map(n => `<option value="${n.shortLabel}">`).join("");
+    }
+
     function createAerialMap(elementId) {
       const m = L.map(elementId, {
         crs: L.CRS.Simple,
@@ -567,19 +629,19 @@
       const fill = Number(n.fill_pct);
       const gas = Number(n.gas_ppm || 0);
       if (["FAULT", "FAIL", "ERROR", "SENSOR_FAILURE"].includes(explicit) || fill < 0 || fill > 100 || gas < 0 || gas > 5000) {
-        return { severity: "FAULT", sensor_status: "SENSOR_FAILURE", msg: `SENSOR FAILURE on ${n.node_id} — Check ultrasonic/MQ-2 wiring!` };
+        return { severity: "FAULT", sensor_status: "SENSOR_FAILURE", msg: `SENSOR FAILURE on ${n.shortLabel} (${n.node_id}) — Check wiring!` };
       }
       if (n.type === "waste") {
         if (fill >= 80.0) {
           const gasNote = gas >= 400 ? ` + High Gas (${gas} ppm)` : "";
-          return { severity: "CRITICAL", sensor_status: "OK", msg: `BIN ALERT (${fill}% Full): ${n.name} is 80-90%+ full${gasNote}!` };
+          return { severity: "CRITICAL", sensor_status: "OK", msg: `BIN ALERT (${fill}% Full): ${n.shortLabel} is 80-90%+ full${gasNote}!` };
         }
         if (fill >= 40.0) return { severity: "MEDIUM", sensor_status: "OK", msg: `Moderate Waste Level (${fill}%)` };
         return { severity: "NORMAL", sensor_status: "OK", msg: `Bin Empty / Low (${fill}%)` };
       }
       const emptyPct = Math.round((100.0 - fill) * 10) / 10;
       if (emptyPct >= 90.0 || fill <= 10.0) {
-        return { severity: "CRITICAL", sensor_status: "OK", msg: `TANK ALERT (${emptyPct}% Empty / ${fill}% Water Left): ${n.name} needs refill!` };
+        return { severity: "CRITICAL", sensor_status: "OK", msg: `TANK ALERT (${emptyPct}% Empty / ${fill}% Water Left): ${n.shortLabel} needs refill!` };
       }
       if (fill <= 55.0) return { severity: "MEDIUM", sensor_status: "OK", msg: `Medium Water Level (${fill}% Water / ${emptyPct}% Empty)` };
       return { severity: "NORMAL", sensor_status: "OK", msg: `Tank Healthy (${fill}% Water)` };
@@ -680,7 +742,7 @@
           offset: [0, -14],
           className: "campus-label-tip"
         });
-        m.bindPopup(`<strong>${n.name}</strong><br/>${n.area}<br/>Status: <b>${n.severity}</b> (${n.fill_pct}% fill, ${n.gas_ppm} ppm)`);
+        m.bindPopup(`<strong>${n.shortLabel}</strong><br/>${n.node_id} • ${n.area}<br/>Status: <b>${n.severity}</b> (${n.fill_pct}% fill, ${n.gas_ppm} ppm)`);
         m.on("click", () => selectNode(n.node_id));
       });
     }
@@ -690,7 +752,7 @@
       const rVal = document.getElementById("route-filter").value;
       renderAerialOverlay(dashVisualLayer, rVal);
       if (zVal !== "ALL") {
-        const match = allNodes.find(n => n.area === zVal);
+        const match = allNodes.find(n => n.node_id === zVal || n.area === zVal);
         if (match) {
           selectNode(match.node_id);
           dashMap.setView([match.lat, match.lng], 0.75);
@@ -744,7 +806,7 @@
         stops.push({
           step: stops.length + 1,
           node_id: next.node_id,
-          name: next.name,
+          name: next.shortLabel,
           area: next.area,
           type: next.type,
           fill_pct: next.fill_pct,
@@ -783,10 +845,11 @@
       const nid = raw.node_id || "SVCE-MAIN-TANK";
       const existing = nodesMap[nid] || {};
       const fill = Number(raw.fill_pct ?? existing.fill_pct ?? 50);
+      const customLabel = savedCustomNames[nid];
       nodesMap[nid] = {
         node_id: nid,
-        shortLabel: existing.shortLabel || raw.area || nid,
-        name: raw.name || existing.name || nid,
+        shortLabel: customLabel || existing.shortLabel || raw.area || nid,
+        name: customLabel || existing.name || raw.name || nid,
         type: raw.type || existing.type || "waste",
         area: raw.area || raw.zone || existing.area || "SVCE Campus",
         lat: existing.lat ?? 315,
@@ -827,6 +890,7 @@
       const q = document.getElementById(inputId).value.trim().toLowerCase();
       if (!q) return;
       const match = allNodes.find(n =>
+        n.node_id.toLowerCase().includes(q) ||
         n.area.toLowerCase().includes(q) ||
         n.name.toLowerCase().includes(q) ||
         (n.shortLabel && n.shortLabel.toLowerCase().includes(q))
@@ -843,10 +907,10 @@
       const occ = n.type === "waste" ? `${n.fill_pct}% Filled` : `${n.fill_pct}% Water (${n.empty_pct}% Empty)`;
       document.getElementById("dash-inspector").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <strong style="color:#0f172a; font-size:0.84rem;">${n.name}</strong>
+          <strong style="color:#0f172a; font-size:0.84rem;">${n.shortLabel}</strong>
           <span class="status-pill" style="background:${col}20; color:${col};">${n.severity}</span>
         </div>
-        <div style="font-size:0.73rem; color:#64748b; margin-top:2px;">${n.node_id} • ${n.area}</div>
+        <div style="font-size:0.72rem; color:#64748b; margin-top:2px;">${n.node_id} • ${n.area}</div>
         <div class="meter-track">
           <div class="meter-bar" style="width:${fillVal}%; background:${col};"></div>
         </div>
@@ -858,12 +922,23 @@
           <div class="mini-box"><span>Seen</span><strong>${n.last_seen}</strong></div>
         </div>
         <div style="font-size:0.72rem; color:#0284c7; font-weight:600; margin-top:7px;">ETA: ${n.eta_forecast || "Monitoring trend..."}</div>
+
+        <div class="rename-box">
+          <label for="inspector-rename-input">Edit Sensor Name</label>
+          <div class="rename-row">
+            <input id="inspector-rename-input" class="rename-input" type="text" value="${n.shortLabel.replace(/"/g, '&quot;')}"
+              onkeydown="if(event.key==='Enter') renameSensor('${n.node_id}', 'inspector-rename-input')" />
+            <button class="rename-save-btn" onclick="renameSensor('${n.node_id}', 'inspector-rename-input')">Save</button>
+          </div>
+        </div>
       `;
     }
 
     function renderAll(data) {
       allNodes = data.nodes || [];
       const s = data.summary || {};
+
+      syncFilterOptions();
 
       document.getElementById("kpi-total").textContent = s.total_nodes ?? 6;
       document.getElementById("kpi-bins").textContent = s.bins_almost_full ?? 0;
@@ -949,7 +1024,7 @@
         return `
           <tr onclick="selectNode('${n.node_id}'); openSection('dashboard', document.querySelector('.nav-item'));">
             <td><strong>${n.node_id}</strong></td>
-            <td>${n.shortLabel || n.area} — ${n.name}</td>
+            <td><strong>${n.shortLabel}</strong> <span style="color:#64748b;">(${n.area})</span></td>
             <td>${n.type.toUpperCase()}</td>
             <td>${levelText}</td>
             <td>${n.gas_ppm} ppm</td>
@@ -976,13 +1051,22 @@
       document.getElementById("sensors-grid").innerHTML = allNodes.map(n => `
         <div class="sensor-card">
           <div style="display:flex; justify-content:space-between; font-weight:700;">
-            <span>${n.node_id}</span>
+            <span>${n.shortLabel}</span>
             <span>${n.sensor_status}</span>
           </div>
-          <div style="color:#64748b; font-size:0.74rem; margin:4px 0;">${n.shortLabel || n.area} • ${n.source} • ${n.last_seen}</div>
+          <div style="color:#64748b; font-size:0.74rem; margin:4px 0;">${n.node_id} • ${n.source} • ${n.last_seen}</div>
           <div>Fill / Level: <strong>${n.fill_pct}%</strong></div>
           <div>MQ-2 Gas: <strong>${n.gas_ppm} ppm</strong></div>
           <div style="color:#0284c7; margin-top:4px; font-size:0.75rem;">${n.eta_forecast || ""}</div>
+
+          <div class="rename-box">
+            <label for="card-rename-${n.node_id}">Rename Sensor</label>
+            <div class="rename-row">
+              <input id="card-rename-${n.node_id}" class="rename-input" type="text" value="${n.shortLabel.replace(/"/g, '&quot;')}"
+                onkeydown="if(event.key==='Enter') renameSensor('${n.node_id}', 'card-rename-${n.node_id}')" />
+              <button class="rename-save-btn" onclick="renameSensor('${n.node_id}', 'card-rename-${n.node_id}')">Save</button>
+            </div>
+          </div>
         </div>
       `).join("");
     }
