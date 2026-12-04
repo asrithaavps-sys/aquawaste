@@ -35,15 +35,23 @@
   <div id="msg">Report logged to SVCE Command Center!</div>
   <script>
     async function send() {
-      await fetch("http://127.0.0.1:8000/api/report", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          category: document.getElementById("cat").value,
-          area: document.getElementById("area").value,
-          note: document.getElementById("note").value
-        })
-      });
+      const payload = {
+        category: document.getElementById("cat").value,
+        area: document.getElementById("area").value,
+        note: document.getElementById("note").value,
+        timestamp: new Date().toLocaleTimeString()
+      };
+      const existing = JSON.parse(localStorage.getItem("civicpulse_reports") || "[]");
+      existing.unshift(payload);
+      localStorage.setItem("civicpulse_reports", JSON.stringify(existing.slice(0, 10)));
+
+      if (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") {
+        await fetch("/api/report", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      }
       document.getElementById("msg").style.display = "block";
     }
   </script>

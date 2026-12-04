@@ -1,11 +1,15 @@
+import os
 import json
 import time
 import math
 import threading
+import webbrowser
 import numpy as np
+import uvicorn
 from collections import deque
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 import paho.mqtt.client as mqtt
 
 app = FastAPI(title="SVCE CivicPulse Telemetry Engine")
@@ -19,7 +23,6 @@ app.add_middleware(
 MQTT_BROKER = "broker.hivemq.com"
 MQTT_TOPIC = "svce/hyperion2026/asritha_team/telemetry"
 
-# Pre-seeded SVCE Bengaluru Campus Nodes (Wokwi live node overrides matching node_id)
 nodes = {
     "SVCE-MAIN-TANK": {
         "node_id": "SVCE-MAIN-TANK",
@@ -28,7 +31,7 @@ nodes = {
         "area": "SVCE Admin Block",
         "lat": 13.1538,
         "lng": 77.6305,
-        "fill_pct": 8.0,       # 92% empty -> triggers 90% empty alert
+        "fill_pct": 8.0,
         "gas_ppm": 110,
         "sensor_status": "OK",
         "source": "Wokwi-ESP32-Slot",
@@ -41,7 +44,7 @@ nodes = {
         "area": "SVCE ECE Block",
         "lat": 13.1531,
         "lng": 77.6312,
-        "fill_pct": 86.0,      # 80-90% filled -> triggers alert
+        "fill_pct": 86.0,
         "gas_ppm": 420,
         "sensor_status": "OK",
         "source": "Campus-Node",
@@ -54,7 +57,7 @@ nodes = {
         "area": "SVCE Canteen",
         "lat": 13.1524,
         "lng": 77.6319,
-        "fill_pct": 54.0,      # Medium filled (Yellow)
+        "fill_pct": 54.0,
         "gas_ppm": 290,
         "sensor_status": "OK",
         "source": "Campus-Node",
@@ -67,7 +70,7 @@ nodes = {
         "area": "SVCE Hostel Zone",
         "lat": 13.1516,
         "lng": 77.6292,
-        "fill_pct": 48.0,      # Medium level (Yellow)
+        "fill_pct": 48.0,
         "gas_ppm": 95,
         "sensor_status": "OK",
         "source": "Campus-Node",
@@ -80,7 +83,7 @@ nodes = {
         "area": "SVCE Library",
         "lat": 13.1544,
         "lng": 77.6298,
-        "fill_pct": 18.0,      # Empty / Low (Green)
+        "fill_pct": 18.0,
         "gas_ppm": 130,
         "sensor_status": "OK",
         "source": "Campus-Node",
@@ -93,7 +96,7 @@ nodes = {
         "area": "SVCE Workshop",
         "lat": 13.1520,
         "lng": 77.6301,
-        "fill_pct": 82.0,      # 80-90% filled -> triggers alert
+        "fill_pct": 82.0,
         "gas_ppm": 510,
         "sensor_status": "OK",
         "source": "Campus-Node",
@@ -114,7 +117,6 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 
 def detect_sensor_health(data):
-    """Flags hardware faults: out-of-range ultrasonic values, negative readings, or explicit fault status."""
     explicit = str(data.get("sensor_status", "OK")).upper()
     if explicit in ("FAULT", "FAIL", "ERROR", "SENSOR_FAULT"):
         return "SENSOR_FAILURE"
@@ -126,13 +128,10 @@ def detect_sensor_health(data):
 
 
 def classify_node(n):
-    """Returns severity state ('CRITICAL', 'MEDIUM', 'NORMAL', 'FAULT') and human alert message."""
     if n["sensor_status"] == "SENSOR_FAILURE":
         return "FAULT", f"SENSOR FAILURE on {n['node_id']} — Check ultrasonic/MQ-135 wiring!"
-
     fill = float(n["fill_pct"])
     gas = float(n.get("gas_ppm", 0))
-
     if n["type"] == "waste":
         if fill >= 80.0:
             gas_note = f" + High Gas ({gas} ppm)" if gas >= 400 else ""
@@ -140,8 +139,6 @@ def classify_node(n):
         elif fill >= 40.0:
             return "MEDIUM", f"Moderate Waste Level ({fill}%)"
         return "NORMAL", f"Bin Empty / Low ({fill}%)"
-
-    # Water Tank logic: 90% empty means <= 10% water remaining
     empty_pct = round(100.0 - fill, 1)
     if empty_pct >= 90.0 or fill <= 10.0:
         return "CRITICAL", f"TANK ALERT ({empty_pct}% Empty / {fill}% Water Left): {n['name']} needs refill!"
@@ -169,19 +166,16 @@ def predict_eta(node_id, node_type, fill):
 
 
 def build_smart_collection_route():
-    """Greedy nearest-neighbor route starting from SVCE Main Gate for all critical/high bins & tanks."""
     depot = {"lat": 13.1548, "lng": 77.6290, "name": "SVCE Main Gate Utility Depot"}
     targets = []
     for n in nodes.values():
-        sev, msg = classify_node(n)
+        sev, _ = classify_node(n)
         if sev == "CRITICAL" or (n["type"] == "waste" and n["fill_pct"] >= 75.0) or (n["type"] == "water" and n["fill_pct"] <= 15.0):
             targets.append(n)
-
     ordered_stops = []
     curr_lat, curr_lng = depot["lat"], depot["lng"]
     total_km = 0.0
     remaining = list(targets)
-
     while remaining:
         nearest = min(remaining, key=lambda x: haversine_km(curr_lat, curr_lng, x["lat"], x["lng"]))
         leg_km = round(haversine_km(curr_lat, curr_lng, nearest["lat"], nearest["lng"]), 2)
@@ -201,7 +195,6 @@ def build_smart_collection_route():
         })
         curr_lat, curr_lng = nearest["lat"], nearest["lng"]
         remaining.remove(nearest)
-
     return {
         "depot": depot,
         "stops": ordered_stops,
@@ -259,7 +252,6 @@ def get_dashboard():
     bins_almost_full = 0
     tanks_empty = 0
     sensor_faults = 0
-
     for n in nodes.values():
         sev, msg = classify_node(n)
         item = dict(n)
@@ -268,7 +260,6 @@ def get_dashboard():
         item["empty_pct"] = round(100.0 - float(n["fill_pct"]), 1)
         item["eta_forecast"] = predict_eta(n["node_id"], n["type"], float(n["fill_pct"]))
         enriched_nodes.append(item)
-
         if sev == "FAULT":
             sensor_faults += 1
             alerts.append({"severity": "FAULT", "node_id": n["node_id"], "message": msg})
@@ -278,7 +269,6 @@ def get_dashboard():
                 bins_almost_full += 1
             elif n["type"] == "water":
                 tanks_empty += 1
-
     return {
         "summary": {
             "bins_almost_full": bins_almost_full,
@@ -295,7 +285,6 @@ def get_dashboard():
 
 @app.post("/api/simulate/{mode}")
 def simulate_event(mode: str):
-    """Test controls to simulate friend's Wokwi readings for bins, tanks, gas spikes, or sensor failure."""
     if mode == "bin_full":
         ingest_telemetry({"node_id": "SVCE-ECE-BIN", "fill_pct": 88.0, "gas_ppm": 485, "sensor_status": "OK", "source": "Test-Sim"})
     elif mode == "tank_empty":
@@ -314,17 +303,8 @@ def add_report(report: dict):
     report["timestamp"] = time.strftime("%H:%M:%S")
     citizen_reports.insert(0, report)
     return {"ok": True}
-import os
-from fastapi.staticfiles import StaticFiles
 
-frontend_dir = os.path.join(os.path.dirname(__file__), "..", "frontend")
-app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
-import os
-import webbrowser
-import uvicorn
-from fastapi.staticfiles import StaticFiles
 
-# Serve only the frontend files at the root URL (/)
 frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
 app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
 
