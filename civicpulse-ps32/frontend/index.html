@@ -149,6 +149,23 @@
       display: flex; align-items: center; justify-content: center;
     }
 
+    /* PERMANENT CAMPUS PART CALLOUT LABELS */
+    .campus-label-tip {
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      border: 1.5px solid #38bdf8;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .campus-label-tip::before {
+      border-top-color: #38bdf8 !important;
+    }
+
     /* LIVE VEHICLE / DISPATCH TRACKING CARDS */
     .fleet-item {
       display: flex; align-items: center; justify-content: space-between; padding: 9px;
@@ -310,12 +327,12 @@
               <div class="map-filters">
                 <select id="zone-filter" class="filter-select" onchange="applyMapFilter()">
                   <option value="ALL">All SVCE Campus Zones</option>
-                  <option value="SVCE Admin Block">Admin Block Roof</option>
-                  <option value="SVCE ECE Block">ECE East Wing</option>
-                  <option value="SVCE Canteen">Central Lawn & Canteen</option>
-                  <option value="SVCE Hostel Zone">Girls Hostel (Right Wing)</option>
-                  <option value="SVCE Library">North-West Library Wing</option>
-                  <option value="SVCE Workshop">East Hostel Corner</option>
+                  <option value="SVCE Admin Block">1. Admin Block Roof Tank</option>
+                  <option value="SVCE ECE Block">2. ECE East Wing Bin</option>
+                  <option value="SVCE Canteen">3. Central Lawn & Canteen</option>
+                  <option value="SVCE Hostel Zone">4. Girls Hostel Tank (Right)</option>
+                  <option value="SVCE Library">5. Library & NW Solar Wing</option>
+                  <option value="SVCE Workshop">6. East Hostel & Workshop</option>
                 </select>
                 <select id="route-filter" class="filter-select" onchange="applyMapFilter()">
                   <option value="ALL">All Routes (4)</option>
@@ -434,35 +451,41 @@
     const IMG_BOUNDS = [[0, 0], [680, 1000]];
     const DEPOT = { lat: 215, lng: 545, name: "SVCE Main Gate & Bus Bay Dispatch Hub" };
 
-    // Pre-seeded SVCE Campus Nodes calibrated to the wide campus aerial view
+    // Pre-seeded SVCE Campus Nodes with explicit campus building/wing labels
     const nodesMap = {
       "SVCE-MAIN-TANK": {
-        node_id: "SVCE-MAIN-TANK", name: "SVCE Admin Block Overhead Tank", type: "water",
+        node_id: "SVCE-MAIN-TANK", shortLabel: "Admin Block Roof Tank",
+        name: "SVCE Admin Block Overhead Tank", type: "water",
         area: "SVCE Admin Block", lat: 465, lng: 285, fill_pct: 8.0, gas_ppm: 110,
         sensor_status: "OK", source: "Wokwi-ESP32-Slot", last_seen: "Live"
       },
       "SVCE-ECE-BIN": {
-        node_id: "SVCE-ECE-BIN", name: "ECE Dept East Wing Smart Bin", type: "waste",
+        node_id: "SVCE-ECE-BIN", shortLabel: "ECE East Wing Bin",
+        name: "ECE Dept East Wing Smart Bin", type: "waste",
         area: "SVCE ECE Block", lat: 375, lng: 505, fill_pct: 86.0, gas_ppm: 420,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       },
       "SVCE-CANTEEN-BIN": {
-        node_id: "SVCE-CANTEEN-BIN", name: "SVCE Central Lawn & Canteen Bin", type: "waste",
+        node_id: "SVCE-CANTEEN-BIN", shortLabel: "Central Lawn & Canteen",
+        name: "SVCE Central Lawn & Canteen Bin", type: "waste",
         area: "SVCE Canteen", lat: 335, lng: 695, fill_pct: 54.0, gas_ppm: 290,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       },
       "SVCE-HOSTEL-TANK": {
-        node_id: "SVCE-HOSTEL-TANK", name: "Girls Hostel Overhead & Sump Tank", type: "water",
+        node_id: "SVCE-HOSTEL-TANK", shortLabel: "Girls Hostel Tank",
+        name: "Girls Hostel Overhead & Sump Tank", type: "water",
         area: "SVCE Hostel Zone", lat: 470, lng: 785, fill_pct: 48.0, gas_ppm: 95,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       },
       "SVCE-LIBRARY-BIN": {
-        node_id: "SVCE-LIBRARY-BIN", name: "North-West Solar Wing & Library Bin", type: "waste",
+        node_id: "SVCE-LIBRARY-BIN", shortLabel: "Library & NW Solar Wing",
+        name: "North-West Solar Wing & Library Bin", type: "waste",
         area: "SVCE Library", lat: 460, lng: 85, fill_pct: 18.0, gas_ppm: 130,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       },
       "SVCE-WORKSHOP-BIN": {
-        node_id: "SVCE-WORKSHOP-BIN", name: "East Hostel Corner Smart Bin", type: "waste",
+        node_id: "SVCE-WORKSHOP-BIN", shortLabel: "East Hostel & Workshop",
+        name: "East Hostel Corner Smart Bin", type: "waste",
         area: "SVCE Workshop", lat: 325, lng: 915, fill_pct: 82.0, gas_ppm: 510,
         sensor_status: "OK", source: "Campus-Node", last_seen: "Live"
       }
@@ -515,7 +538,11 @@
         maxZoom: 2,
         zoomSnap: 0.25
       });
-      L.imageOverlay("svce-aerial.png", IMG_BOUNDS).addTo(m);
+      const overlay = L.imageOverlay("svce-aerial.png", IMG_BOUNDS).addTo(m);
+      overlay.on("load", () => {
+        m.invalidateSize();
+        m.fitBounds(IMG_BOUNDS);
+      });
       m.fitBounds(IMG_BOUNDS);
       return m;
     }
@@ -619,7 +646,7 @@
           .bindPopup(`<strong>${rt.vehicle}</strong><br/>${rt.routeName}<br/>ETA: ${rt.eta}`);
       });
 
-      // 2. Central Main Gate & Bus Bay Dispatch Hub
+      // 2. Central Main Gate & Bus Bay Dispatch Hub with permanent label
       const depotIcon = L.divIcon({
         className: "",
         html: `<div class="depot-pin">🏠</div>`,
@@ -628,9 +655,15 @@
       });
       L.marker([DEPOT.lat, DEPOT.lng], { icon: depotIcon })
         .addTo(layerGroup)
+        .bindTooltip("Main Gate & Bus Bay Hub", {
+          permanent: true,
+          direction: "bottom",
+          offset: [0, 14],
+          className: "campus-label-tip"
+        })
         .bindPopup(`<strong>${DEPOT.name}</strong><br/>Central Campus Dispatch Hub`);
 
-      // 3. Campus Bin & Tank Status Markers
+      // 3. Campus Bin & Tank Status Markers with permanent campus part callouts
       allNodes.forEach((n, idx) => {
         const col = sevColor(n.severity);
         const nodeIcon = L.divIcon({
@@ -639,7 +672,14 @@
           iconSize: [28, 28],
           iconAnchor: [14, 14]
         });
+        const label = n.shortLabel || n.area;
         const m = L.marker([n.lat, n.lng], { icon: nodeIcon }).addTo(layerGroup);
+        m.bindTooltip(`${idx + 1}. ${label} (${n.fill_pct}%)`, {
+          permanent: true,
+          direction: "top",
+          offset: [0, -14],
+          className: "campus-label-tip"
+        });
         m.bindPopup(`<strong>${n.name}</strong><br/>${n.area}<br/>Status: <b>${n.severity}</b> (${n.fill_pct}% fill, ${n.gas_ppm} ppm)`);
         m.on("click", () => selectNode(n.node_id));
       });
@@ -745,6 +785,7 @@
       const fill = Number(raw.fill_pct ?? existing.fill_pct ?? 50);
       nodesMap[nid] = {
         node_id: nid,
+        shortLabel: existing.shortLabel || raw.area || nid,
         name: raw.name || existing.name || nid,
         type: raw.type || existing.type || "waste",
         area: raw.area || raw.zone || existing.area || "SVCE Campus",
@@ -785,7 +826,11 @@
     function searchArea(inputId, mapObj) {
       const q = document.getElementById(inputId).value.trim().toLowerCase();
       if (!q) return;
-      const match = allNodes.find(n => n.area.toLowerCase().includes(q) || n.name.toLowerCase().includes(q));
+      const match = allNodes.find(n =>
+        n.area.toLowerCase().includes(q) ||
+        n.name.toLowerCase().includes(q) ||
+        (n.shortLabel && n.shortLabel.toLowerCase().includes(q))
+      );
       if (match) {
         selectNode(match.node_id);
         mapObj.setView([match.lat, match.lng], 0.75);
@@ -873,7 +918,7 @@
               <div class="fleet-info">
                 <strong>${rt.vehicle}</strong>
                 <span>${rt.routeName}</span>
-                <span>Next Stop: ${target.area} (${target.fill_pct}%)</span>
+                <span>Next Stop: ${target.shortLabel || target.area} (${target.fill_pct}%)</span>
               </div>
             </div>
             <div class="fleet-right">
@@ -904,7 +949,7 @@
         return `
           <tr onclick="selectNode('${n.node_id}'); openSection('dashboard', document.querySelector('.nav-item'));">
             <td><strong>${n.node_id}</strong></td>
-            <td>${n.area} — ${n.name}</td>
+            <td>${n.shortLabel || n.area} — ${n.name}</td>
             <td>${n.type.toUpperCase()}</td>
             <td>${levelText}</td>
             <td>${n.gas_ppm} ppm</td>
@@ -934,7 +979,7 @@
             <span>${n.node_id}</span>
             <span>${n.sensor_status}</span>
           </div>
-          <div style="color:#64748b; font-size:0.74rem; margin:4px 0;">${n.source} • Last seen ${n.last_seen}</div>
+          <div style="color:#64748b; font-size:0.74rem; margin:4px 0;">${n.shortLabel || n.area} • ${n.source} • ${n.last_seen}</div>
           <div>Fill / Level: <strong>${n.fill_pct}%</strong></div>
           <div>MQ-2 Gas: <strong>${n.gas_ppm} ppm</strong></div>
           <div style="color:#0284c7; margin-top:4px; font-size:0.75rem;">${n.eta_forecast || ""}</div>
